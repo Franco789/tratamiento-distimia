@@ -744,7 +744,6 @@ def build_dynamic_neuro_explanation(phenotype_key: str, intervention_key: str, w
     interv = INTERVENTIONS[intervention_key]
     z = sim_state["z_scores"]
 
-    # Identificar las 3 regiones con mayor cambio absoluto respecto al basal
     deltas = []
     for nid, info in MNI_NODES.items():
         z0 = pheno["baseline_z"][nid]
