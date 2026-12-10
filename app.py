@@ -3,7 +3,7 @@ GEMELO DIGITAL NEUROBIOLÓGICO Y PSICOFARMACOLÓGICO:
 Abordaje Integral del Trastorno Depresivo Mayor Recurrente y Trastorno Depresivo Persistente (Distimia)
 
 Autor: Dr. Franco Nicolás Ponce Labella — Médico Residente de Psiquiatría
-Arquitectura autocontenida de alto rendimiento para despliegue directo en Streamlit Cloud.
+Arquitectura autocontenida, verificada y calibrada para despliegue en Streamlit Community Cloud.
 """
 
 import io
@@ -16,104 +16,104 @@ import streamlit.components.v1 as components
 from fpdf import FPDF
 
 # ==============================================================================
-# 1. COORDENADAS MNI152 Y SIGNIFICADO CLÍNICO DE NODOS CORTICO-LÍMBICOS
+# 1. ATLAS NEUROFUNCIONAL MNI152 Y TRADUCCIÓN CLÍNICA DE CIRCUITOS
 # ==============================================================================
 MNI_NODES = {
     "dlPFC_L": {
-        "name": "Corteza Prefrontal Dorsolateral Izquierda (Áreas 9/46 de Brodmann)",
+        "name": "Corteza Prefrontal Dorsolateral Izquierda (BA 9/46)",
         "short": "dlPFC Izq.",
         "coords": (-42, 34, 30),
         "network": "Red de Control Ejecutivo (ECN)",
-        "role_plain": "Centro de control cognitivo, toma de decisiones, memoria de trabajo y freno voluntario sobre emociones negativas.",
-        "symptom_link": "Su hipoactividad produce enlentecimiento mental, indecisión, falta de concentración y pérdida de control sobre la tristeza.",
+        "role_plain": "Centro de planificación, memoria de trabajo, toma de decisiones y regulación cognitiva voluntaria sobre la respuesta emocional.",
+        "symptom_link": "Su hipoactividad se asocia con enlentecimiento mental, dificultad para concentrarse, indecisión y pérdida del freno racional frente a pensamientos negativos.",
     },
     "dlPFC_R": {
-        "name": "Corteza Prefrontal Dorsolateral Derecha (Áreas 9/46 de Brodmann)",
+        "name": "Corteza Prefrontal Dorsolateral Derecha (BA 9/46)",
         "short": "dlPFC Der.",
         "coords": (42, 34, 30),
         "network": "Red de Control Ejecutivo (ECN)",
-        "role_plain": "Sostenimiento atencional y monitoreo cognitivo frente a estímulos emocionales adversos.",
-        "symptom_link": "Su déficit dificulta sostener el esfuerzo intelectual y favorece la distraibilidad.",
+        "role_plain": "Sostenimiento atencional y monitoreo ejecutivo frente a estímulos afectivos adversos.",
+        "symptom_link": "Su hipofunción favorece la fatigabilidad cognitiva y la interferencia emocional en tareas cotidianas.",
     },
     "sgACC": {
-        "name": "Corteza Cingulada Anterior Subgenual (Área 25 de Brodmann)",
+        "name": "Corteza Cingulada Anterior Subgenual (BA 25)",
         "short": "sgACC (BA25)",
         "coords": (0, 24, -10),
-        "network": "Nodo Límbico / Red Neuronal por Defecto (DMN)",
-        "role_plain": "Regulador visceral del estado de ánimo, dolor psíquico profundo y conexión directa con el eje endocrino del estrés.",
-        "symptom_link": "Su hiperactividad sostenida es uno de los marcadores más consistentes de tristeza vital, culpa y resistencia al tratamiento (Mayberg et al.).",
+        "network": "Nodo Límbico Visceral / Red por Defecto (DMN)",
+        "role_plain": "Integración del dolor psíquico, tristeza sostenida y regulación autonómica-endocrina del estrés.",
+        "symptom_link": "Su hipermetabolismo sostenido es uno de los correlatos más replicados en episodios depresivos graves y resistencia terapéutica (Mayberg et al.).",
     },
     "dACC": {
-        "name": "Corteza Cingulada Anterior Dorsal (Áreas 24/32 de Brodmann)",
+        "name": "Corteza Cingulada Anterior Dorsal (BA 24/32)",
         "short": "dACC",
         "coords": (0, 18, 36),
         "network": "Red de Saliencia (SN)",
-        "role_plain": "Asignación de esfuerzo cognitivo, detección de errores y conmutación entre el pensamiento interno y la acción externa.",
-        "symptom_link": "Su disfunción genera fatiga mental ante tareas simples y rigidez cognitiva.",
+        "role_plain": "Asignación de esfuerzo cognitivo, detección de conflicto y transición dinámica entre introspección y acción.",
+        "symptom_link": "Su alteración dificulta iniciar tareas y genera sensación de sobrecarga ante exigencias habituales.",
     },
     "Amygdala_L": {
         "name": "Amígdala Basolateral y Central Izquierda",
         "short": "Amígdala Izq.",
         "coords": (-22, -4, -18),
         "network": "Circuito Límbico de Alarma / Saliencia",
-        "role_plain": "Detector primario de amenaza emocional, sesgo atencional hacia estímulos negativos y activador del eje de cortisol.",
-        "symptom_link": "Su hiperreactividad causa angustia basal, hipervigilancia, ansiedad anticipatoria y sesgo negativo en la interpretación de eventos.",
+        "role_plain": "Detección rápida de amenaza emocional, sesgo atencional hacia estímulos negativos y activación del eje Hipotálamo-Hipófisis-Adrenal.",
+        "symptom_link": "Su hiperreactividad impulsa angustia basal, hipervigilancia, ansiedad anticipatoria e interpretación amenazante del entorno.",
     },
     "Amygdala_R": {
         "name": "Amígdala Basolateral y Central Derecha",
         "short": "Amígdala Der.",
         "coords": (22, -4, -18),
         "network": "Circuito Límbico de Alarma / Saliencia",
-        "role_plain": "Procesamiento rápido y automático de señales aversivas y respuesta autonómica al estrés.",
-        "symptom_link": "Contribuye a la irritabilidad, inquietud interna y reactividad emocional desproporcionada.",
+        "role_plain": "Procesamiento automático de estímulos aversivos y activación autonómica simpática.",
+        "symptom_link": "Contribuye a la tensión interna, irritabilidad y reactividad emocional desproporcionada.",
     },
     "Hippocampus_L": {
         "name": "Hipocampo y Giro Dentado Izquierdo",
         "short": "Hipocampo Izq.",
         "coords": (-28, -22, -14),
         "network": "Red por Defecto (DMN) / Memoria y Neuroplasticidad",
-        "role_plain": "Consolidación de memoria episódica, contextualización emocional y freno fisiológico del eje Hipotálamo-Hipófisis-Adrenal.",
-        "symptom_link": "El exceso crónico de cortisol reduce su volumen (ENIGMA-MDD), generando fallos de memoria reciente y perpetuando el estrés.",
+        "role_plain": "Consolidación de memoria episódica, contextualización afectiva y retroalimentación inhibitoria sobre la liberación de cortisol.",
+        "symptom_link": "La exposición prolongada a glucocorticoides reduce su volumen (ENIGMA-MDD), afectando la memoria reciente y perpetuando el estrés.",
     },
     "Hippocampus_R": {
         "name": "Hipocampo y Giro Dentado Derecho",
         "short": "Hipocampo Der.",
         "coords": (28, -22, -14),
         "network": "Red por Defecto (DMN) / Memoria y Neuroplasticidad",
-        "role_plain": "Sede principal de neurogénesis adulta dependiente de BDNF y aprendizaje contextual.",
-        "symptom_link": "Su recuperación estructural requiere semanas o meses de tratamiento sostenido.",
+        "role_plain": "Neurogénesis adulta regulada por BDNF y aprendizaje contextual.",
+        "symptom_link": "La recuperación de su trofismo requiere sostener el tratamiento durante meses tras la remisión inicial.",
     },
     "NAcc_L": {
         "name": "Núcleo Accumbens / Estriado Ventral Izquierdo",
         "short": "NAcc Izq.",
         "coords": (-12, 10, -8),
         "network": "Circuito Mesolímbico de Recompensa y Motivación",
-        "role_plain": "Motor dopaminérgico de la motivación anticipatoria, el deseo de actuar y la valoración del placer.",
-        "symptom_link": "Su hipoactividad es el sustrato directo de la anhedonia, la apatía, la falta de iniciativa y la abulia (especialmente marcada en la distimia).",
+        "role_plain": "Motor dopaminérgico de la motivación anticipatoria, el deseo de actuar y la valoración del esfuerzo frente a una recompensa.",
+        "symptom_link": "Su hipoactividad explica la anhedonia anticipatoria, la apatía y la abulia, rasgo central en la distimia.",
     },
     "NAcc_R": {
         "name": "Núcleo Accumbens / Estriado Ventral Derecho",
         "short": "NAcc Der.",
         "coords": (12, 10, -8),
         "network": "Circuito Mesolímbico de Recompensa y Motivación",
-        "role_plain": "Tono hedónico basal y energía psicomotora dirigida a metas.",
-        "symptom_link": "Su déficit produce sensación de 'batería agotada' e incapacidad de disfrutar logros cotidianos.",
+        "role_plain": "Sostenimiento del tono hedónico basal y vigor psicomotor orientado a objetivos.",
+        "symptom_link": "Su déficit produce sensación de falta de energía vital y dificultad para experimentar disfrute.",
     },
     "PCC": {
         "name": "Corteza Cingulada Posterior y Precúneo",
         "short": "PCC / Precúneo",
         "coords": (0, -54, 28),
         "network": "Red Neuronal por Defecto (DMN)",
-        "role_plain": "Procesamiento autorreferencial, memoria autobiográfica y divagación mental en reposo.",
-        "symptom_link": "Cuando queda hiperacoplada con la corteza subgenual (sgACC), encierra al paciente en bucles de rumiación culposa.",
+        "role_plain": "Procesamiento autorreferencial, memoria autobiográfica y actividad mental en reposo.",
+        "symptom_link": "Cuando queda hiperacoplada con la corteza subgenual (sgACC), sostiene bucles repetitivos de rumiación y autorreproche.",
     },
     "Insula_L": {
         "name": "Ínsula Anterior Izquierda",
         "short": "Ínsula Ant.",
         "coords": (-36, 16, 2),
         "network": "Red de Saliencia (SN)",
-        "role_plain": "Integración de sensaciones corporales internas (interocepción) con el estado emocional.",
-        "symptom_link": "Su alteración explica la fatiga física pesada, la opresión torácica y los síntomas somáticos de la depresión.",
+        "role_plain": "Integración de señales corporales internas (interocepción) con el estado afectivo y conmutación entre redes.",
+        "symptom_link": "Su disfunción se vincula con fatiga física pesada, malestar somático y dolor difuso.",
     },
 }
 
@@ -125,20 +125,19 @@ PHENOTYPES = {
         "label": "Trastorno Depresivo Mayor Recurrente (Episodio Agudo)",
         "code": "CIE-11: 6A71 | DSM-5-TR: 296.3x",
         "summary": (
-            "Cuadro episódico agudo o recurrente caracterizado por una tormenta neurobiológica cortico-límbica: "
-            "hiperactivación intensa de la amígdala y de la corteza cingulada subgenual (área 25), caída marcada "
-            "de la actividad ejecutiva en la corteza prefrontal dorsolateral (dlPFC), hiperconectividad de la Red "
-            "Neuronal por Defecto (rumiación constante) y reducción volumétrica hipocampal acumulativa por "
-            "hipercortisolemia y descenso del factor neurotrófico BDNF."
+            "Cuadro episódico agudo o recurrente caracterizado por hiperactividad marcada de la amígdala y de la corteza "
+            "cingulada subgenual (BA 25), hipofunción ejecutiva en la corteza prefrontal dorsolateral (dlPFC), "
+            "hiperconectividad de la Red Neuronal por Defecto (rumiación sostenida) y reducción volumétrica hipocampal "
+            "acumulativa asociada a hipercortisolemia y descenso del factor neurotrófico BDNF."
         ),
         "analogy": (
-            "Analogía clínica para el equipo: Es como un edificio donde la alarma contra incendios (amígdala y corteza subgenual) "
-            "suena al máximo volumen las 24 horas, el tablero eléctrico central que debería apagarla (corteza prefrontal) sufrió "
-            "un corte de energía, y el sistema de altavoces internos (Red por Defecto) repite en bucle mensajes de culpa y fracaso."
+            "Analogía clínica: Un sistema de alarma contra incendios (amígdala y corteza subgenual) activado de forma "
+            "continua mientras el tablero central de control (corteza prefrontal) opera a baja potencia y el circuito "
+            "interno de mensajes (Red por Defecto) repite en bucle contenidos de culpa y amenaza."
         ),
         "references": (
-            "Schmaal L et al. (ENIGMA-MDD), Molecular Psychiatry 2016; Kaiser RH et al., JAMA Psychiatry 2015; "
-            "Stahl SM, Essential Psychopharmacology (5ª ed., Cap. 6)."
+            "Schmaal L et al. (ENIGMA-MDD), Molecular Psychiatry 2016; 21:806-812; Kaiser RH et al., JAMA Psychiatry 2015; "
+            "72(6):603-611; Stahl SM, Essential Psychopharmacology (5ª ed., Cap. 6)."
         ),
         "baseline_z": {
             "dlPFC_L": -1.85,
@@ -169,26 +168,27 @@ PHENOTYPES = {
             "affective": 25.0,
             "somatic_sleep": 30.0,
             "social_work": 32.0,
+            "sleep_architecture": 34.0,
+            "inflammation_index": 1.55,
         },
     },
     "Distimia_TDP": {
         "label": "Trastorno Depresivo Persistente (Distimia Pura)",
         "code": "CIE-11: 6A72 | DSM-5-TR: 300.4",
         "summary": (
-            "Trastorno afectivo crónico (duración mínima de 2 años en adultos) en el que predomina una hipofunción "
-            "sostenida de los circuitos fronto-estriatales y mesolímbicos de recompensa (núcleo accumbens y corteza "
-            "prefrontal), generando anhedonia anticipatoria, fatiga crónica, baja autoestima y desesperanza aprendida. "
-            "A diferencia del TDM agudo, la hiperreactividad amigdalar es moderada, pero existe una marcada rigidez "
-            "para activar la Red de Control Ejecutivo frente a demandas cotidianas."
+            "Trastorno afectivo crónico (duración >= 2 años en adultos) en el que predomina una hipofunción persistente "
+            "de los circuitos fronto-estriatales y mesolímbicos de recompensa (núcleo accumbens y corteza prefrontal), "
+            "manifestada como anhedonia anticipatoria, fatiga crónica, baja autoestima y desesperanza aprendida. "
+            "Presenta menor reactividad amigdalar aguda que el TDM, pero mayor rigidez para reclutar la Red de Control Ejecutivo."
         ),
         "analogy": (
-            "Analogía clínica para el equipo: Mientras el TDM agudo es un incendio repentino, la distimia funciona como "
-            "un vehículo que lleva años circulando con el freno de mano puesto y combustible de bajo octanaje dopaminérgico: "
-            "no siempre se detiene por completo, pero cada kilómetro cuesta el doble y desaparece la capacidad de disfrutar el viaje."
+            "Analogía clínica: A diferencia del episodio agudo, la distimia funciona como un motor que lleva años "
+            "operando con bajo aporte dopaminérgico y fricción constante: permite cumplir exigencias mínimas, pero "
+            "impide acelerar, experimentar entusiasmo o proyectar metas a mediano plazo."
         ),
         "references": (
-            "Jufe GS, Psicofarmacología Práctica (4ª ed., Cap. Trastornos Depresivos); Lam RW et al. (CANMAT), "
-            "Can J Psychiatry 2024; Cuijpers P et al., World Psychiatry 2020."
+            "Jufe GS, Psicofarmacología Práctica (4ª ed., Cap. Trastornos Depresivos); Lam RW et al. (CANMAT 2023), "
+            "Can J Psychiatry 2024; Cuijpers P et al., World Psychiatry 2020; 19:92-107."
         ),
         "baseline_z": {
             "dlPFC_L": -1.35,
@@ -219,25 +219,27 @@ PHENOTYPES = {
             "affective": 42.0,
             "somatic_sleep": 48.0,
             "social_work": 44.0,
+            "sleep_architecture": 50.0,
+            "inflammation_index": 1.26,
         },
     },
     "Doble_Depresion": {
         "label": "Doble Depresión (Episodio Mayor sobre Distimia Basal)",
         "code": "CIE-11: 6A71 + 6A72 | DSM-5-TR: TDP con TDM intercurrente",
         "summary": (
-            "Superposición de un episodio depresivo mayor agudo sobre un terreno distímico de base de varios años de evolución. "
-            "Combina la hiperactividad límbica aguda (amígdala y corteza subgenual) con un profundo agotamiento "
-            "dopaminérgico del estriado ventral (núcleo accumbens), mayor carga inflamatoria sistémica y alto riesgo "
-            "de recaída si el tratamiento se interrumpe al resolver únicamente el episodio agudo sin tratar la distimia subyacente."
+            "Superposición de un episodio depresivo mayor agudo sobre un trastorno distímico previo de años de evolución. "
+            "Combina la hiperactividad límbica aguda (amígdala y corteza subgenual) con el agotamiento dopaminérgico "
+            "estriatal (núcleo accumbens), mayor carga inflamatoria de bajo grado (IL-6, TNF-alfa, PCR) y elevado riesgo "
+            "de recaída si se suspende el tratamiento al remitir solo el episodio agudo sin resolver la base distímica."
         ),
         "analogy": (
-            "Analogía clínica para el equipo: Es una tormenta eléctrica intensa (episodio depresivo mayor) descargando "
-            "sobre un terreno que ya llevaba años inundado y erosionado (distimia basal). Calmar solo los truenos no basta "
-            "si no se repara el sistema de drenaje de fondo."
+            "Analogía clínica: Una tormenta eléctrica intensa (episodio depresivo mayor) descargando sobre un terreno "
+            "que ya llevaba años erosionado (distimia basal). Controlar únicamente el episodio agudo no basta si no se "
+            "restaura el funcionamiento basal de los circuitos motivacionales."
         ),
         "references": (
-            "Keller MB et al., JAMA / Am J Psychiatry; Jufe GS, Psicofarmacología Práctica (4ª ed.); "
-            "Rush AJ et al. (STAR*D), Am J Psychiatry 2006."
+            "Keller MB et al., Am J Psychiatry; Jufe GS, Psicofarmacología Práctica (4ª ed.); "
+            "Rush AJ et al. (STAR*D), Am J Psychiatry 2006; 163:1905-1917."
         ),
         "baseline_z": {
             "dlPFC_L": -2.05,
@@ -268,45 +270,50 @@ PHENOTYPES = {
             "affective": 20.0,
             "somatic_sleep": 24.0,
             "social_work": 25.0,
+            "sleep_architecture": 28.0,
+            "inflammation_index": 1.72,
         },
     },
 }
 
 # ==============================================================================
-# 3. INTERVENCIONES FARMACOLÓGICAS Y PSICOTERAPÉUTICAS (STAHL + JUFE + CANMAT)
+# 3. ESTRATEGIAS TERAPÉUTICAS POR LÍNEA DE EVIDENCIA (CANMAT / STAHL / JUFE)
 # ==============================================================================
 INTERVENTIONS = {
     "ISRS_Escitalopram_Sertralina": {
-        "name": "ISRS Selectivos (Escitalopram / Sertralina)",
+        "name": "[1ª Línea] ISRS Selectivos (Escitalopram 10-20 mg / Sertralina 50-200 mg)",
         "short_name": "ISRS (Escitalopram / Sertralina)",
-        "category": "Primera Línea — Inhibidores Selectivos de la Recaptación de Serotonina",
-        "primary_focus": "Apagado de la hiperreactividad límbica (amígdala y corteza subgenual) y reducción de rumiación/ansiedad.",
+        "line_badge": "Primera Línea — Monoterapia Inicial (Nivel de Evidencia 1 — CANMAT / Jufe)",
+        "synapse_type": "SERT",
+        "primary_focus": "Reducción de hiperreactividad límbica (amígdala y corteza subgenual) y atenuación de rumiación y ansiedad.",
         "targets": (
-            "Bloqueo potente y selectivo del transportador de serotonina SERT (>80% de ocupación en dosis terapéuticas). "
-            "Sertralina añade además una inhibición leve del transportador de dopamina (DAT) y afinidad por receptores sigma-1."
+            "Inhibición selectiva del transportador de serotonina SERT (>80% de ocupación en dosis terapéuticas). "
+            "Sertralina añade inhibición débil del transportador de dopamina (DAT) y modulación de receptores sigma-1."
         ),
         "stahl_mechanism": (
-            "En las semanas 1 a 2, el bloqueo de SERT eleva la serotonina en el área somatodendrítica del rafe, activando "
-            "autorreceptores inhibidores 5-HT1A; por ello el disparo neuronal aún no aumenta y la estimulación inicial de "
-            "receptores 5-HT2C amigdalinos puede provocar inquietud transitoria. Entre las semanas 3 y 6, los autorreceptores "
-            "5-HT1A se desensibilizan e internalizan, liberando serotonina sostenida hacia amígdala, corteza subgenual e "
-            "hipocampo, lo que activa la cascada intracelular AMPc -> PKA -> CREB -> síntesis de BDNF."
+            "Semanas 1-2: el bloqueo de SERT eleva la serotonina en el rafe somatodendrítico y activa autorreceptores "
+            "inhibidores 5-HT1A; la tasa de disparo aún no aumenta y la estimulación transitoria de receptores 5-HT2C "
+            "amigdalinos puede provocar inquietud inicial. Semanas 3-6: desensibilización e internalización de autorreceptores "
+            "5-HT1A, incremento sostenido de 5-HT en corteza y sistema límbico, y activación de AMPc -> PKA -> CREB -> BDNF."
         ),
         "jufe_clinical": (
-            "Jufe destaca a escitalopram (máxima selectividad serotoninérgica y mínimo impacto sobre enzimas hepáticas CYP) "
-            "y sertralina (excelente seguridad cardiovascular y leve aporte dopaminérgico) como fármacos de primera elección. "
-            "Recomienda iniciar con media dosis durante 5-7 días para minimizar náuseas o activación ansiosa temprana."
+            "Jufe posiciona a escitalopram (alta selectividad y mínimo impacto sobre CYP450) y sertralina (perfil "
+            "cardiovascular seguro y leve acción dopaminérgica) como opciones iniciales de referencia. Se recomienda "
+            "titulación gradual los primeros 5-7 días para mejorar la tolerabilidad digestiva y ansiosa."
         ),
         "adverse_profile": (
-            "Náuseas o molestias gastrointestinales transitorias (receptores 5-HT3), disfunción sexual (5-HT2A/2C) y, en "
-            "aproximadamente 15-20% de los pacientes con dosis altas, embotamiento afectivo residual por frenado indirecto "
-            "de la liberación dopaminérgica mesocortical."
+            "Náuseas iniciales (5-HT3), disfunción sexual (5-HT2A/2C) y posible embotamiento afectivo residual en ~15-20% "
+            "de los casos por inhibición indirecta de la liberación dopaminérgica mesocortical en dosis altas."
+        ),
+        "safety_cyp": (
+            "Escitalopram: bajo potencial de interacción CYP (metabolismo por CYP2C19/3A4; vigilar dosis >20 mg por intervalo QTc). "
+            "Sertralina: inhibición leve de CYP2D6 en dosis altas."
         ),
         "clinical_pearls": (
-            "Excelente para calmar la angustia, el llanto y la hiperreactividad amigdalar, pero tiene menor potencia directa "
-            "sobre el núcleo accumbens (anhedonia motivacional pura), donde suele requerir más tiempo o potenciación."
+            "Eficaz para calmar angustia, llanto e hiperreactividad amigdalar, aunque presenta menor efecto directo sobre "
+            "el núcleo accumbens cuando predomina anhedonia motivacional pura."
         ),
-        "references": "Stahl SM, Essential Psychopharmacology (5ª ed., Cap. 7, pp. 285-312); Jufe GS, Psicofarmacología Práctica (4ª ed., Cap. Antidepresivos).",
+        "references": "Stahl SM, Essential Psychopharmacology (5ª ed., Cap. 7, pp. 285-312); Jufe GS, Psicofarmacología Práctica (4ª ed.); CANMAT 2023.",
         "circuit_modulation": {
             "dlPFC_L": +0.62,
             "dlPFC_R": +0.58,
@@ -330,34 +337,37 @@ INTERVENTIONS = {
         "onset_speed": "standard",
     },
     "IRSN_Venlafaxina_Duloxetina": {
-        "name": "IRSN Duales (Venlafaxina XR / Duloxetina)",
-        "short_name": "IRSN Duales (Venlafaxina / Duloxetina)",
-        "category": "Primera Línea — Inhibidores Duales de Serotonina y Noradrenalina",
-        "primary_focus": "Doble acción: regulación límbica serotoninérgica + activación ejecutiva prefrontal y control del dolor somático.",
+        "name": "[1ª Línea] IRSN Duales (Venlafaxina XR 75-225 mg / Duloxetina 60-120 mg)",
+        "short_name": "IRSN (Venlafaxina / Duloxetina)",
+        "line_badge": "Primera Línea — Acción Dual 5-HT / NA (Nivel de Evidencia 1 — CANMAT / Jufe)",
+        "synapse_type": "SERT_NET",
+        "primary_focus": "Regulación límbica serotoninérgica + potenciación ejecutiva prefrontal (dlPFC) y control de síntomas somáticos.",
         "targets": (
-            "Inhibición combinada de SERT y del transportador de noradrenalina (NET). Venlafaxina recluta SERT a 75 mg/día "
-            "y suma bloqueo clínicamente relevante de NET a partir de 150-225 mg/día; duloxetina ejerce bloqueo dual "
-            "equilibrado desde los 60 mg/día."
+            "Bloqueo combinado de SERT y del transportador de noradrenalina (NET). Venlafaxina recluta SERT a 75 mg/día "
+            "y suma bloqueo significativo de NET desde 150-225 mg/día; duloxetina ejerce bloqueo dual equilibrado desde 60 mg/día."
         ),
         "stahl_mechanism": (
-            "En la corteza prefrontal dorsolateral (dlPFC) prácticamente no existen transportadores de dopamina (DAT), por lo que "
-            "el transportador NET recaptura tanto noradrenalina como dopamina. Al bloquear NET, los IRSN incrementan "
-            "simultáneamente noradrenalina y dopamina en la corteza prefrontal, mejorando la energía, la atención y la "
-            "inhibición descendente del dolor físico en la médula espinal."
+            "En la corteza prefrontal dorsolateral (dlPFC) escasean los transportadores de dopamina (DAT), por lo que "
+            "el transportador NET recaptura tanto noradrenalina como dopamina. Al inhibir NET, los IRSN elevan ambas "
+            "catecolaminas en dlPFC y refuerzan vías inhibitorias descendentes del dolor en la médula espinal."
         ),
         "jufe_clinical": (
-            "Jufe señala su superioridad clínica en depresiones con marcada inhibición psicomotora, fatiga intensa o dolor "
-            "somático comórbido. Exige controlar la tensión arterial con venlafaxina en dosis >= 225 mg/día y realizar "
-            "siempre descenso gradual por su vida media corta para evitar síntomas de discontinuación."
+            "Indicados en cuadros recurrentes con inhibición psicomotora, fatiga pronunciada o dolor somático comórbido. "
+            "Exigen control de presión arterial en dosis altas de venlafaxina (>=225 mg/día) y descenso gradual estricto "
+            "por su vida media corta para evitar síndrome de discontinuación."
         ),
         "adverse_profile": (
-            "Sudoración nocturna, sequedad bucal, constipación, posible incremento leve de la presión arterial diastólica "
-            "(venlafaxina en dosis altas) y mareos/parestesias si se omite una toma."
+            "Sudoración, sequedad bucal, constipación, posible elevación de tensión arterial diastólica (venlafaxina dosis altas) "
+            "y síntomas de discontinuación ante olvidos de dosis."
+        ),
+        "safety_cyp": (
+            "Duloxetina: inhibidor moderado de CYP2D6 y sustrato de CYP1A2 (evitar con inhibidores potentes de CYP1A2). "
+            "Venlafaxina: metabolizada por CYP2D6 a desvenlafaxina."
         ),
         "clinical_pearls": (
-            "Aporta mayor empuje ejecutivo prefrontal (dlPFC) y alivio somático (ínsula/vías espinales) que un ISRS puro."
+            "Ofrece mayor empuje ejecutivo prefrontal (dlPFC) y alivio de síntomas somáticos (ínsula/vías descendentes) que un ISRS."
         ),
-        "references": "Stahl SM, Essential Psychopharmacology (5ª ed., Cap. 7, pp. 313-328); Jufe GS, Psicofarmacología Práctica (4ª ed.); Cipriani A et al., Lancet 2018.",
+        "references": "Stahl SM (5ª ed., Cap. 7, pp. 313-328); Jufe GS (4ª ed.); Cipriani A et al., Lancet 2018; 391:1357-1366.",
         "circuit_modulation": {
             "dlPFC_L": +0.78,
             "dlPFC_R": +0.74,
@@ -381,33 +391,35 @@ INTERVENTIONS = {
         "onset_speed": "standard",
     },
     "Vortioxetina": {
-        "name": "Vortioxetina (Antidepresivo Multimodal Procognitivo)",
+        "name": "[1ª Línea] Vortioxetina (Modulador Multimodal Procognitivo 10-20 mg)",
         "short_name": "Vortioxetina (Multimodal)",
-        "category": "Primera Línea — Modulación Multimodal Serotoninérgica con Efecto Procognitivo Directo",
-        "primary_focus": "Restauración directa de la corteza prefrontal (dlPFC) y el hipocampo (memoria, velocidad mental y función ejecutiva).",
+        "line_badge": "Primera Línea — Perfil Multimodal y Procognitivo (Nivel de Evidencia 1 — CANMAT)",
+        "synapse_type": "MULTIMODAL",
+        "primary_focus": "Restauración directa de la corteza prefrontal (dlPFC) y el hipocampo (memoria, atención y velocidad mental).",
         "targets": (
-            "Inhibición de SERT combinada con agonismo pleno 5-HT1A, agonismo parcial 5-HT1B y antagonismo de receptores "
-            "5-HT3, 5-HT7 y 5-HT1D (10 a 20 mg/día)."
+            "Inhibición de SERT + agonismo pleno 5-HT1A + agonismo parcial 5-HT1B + antagonismo de receptores 5-HT3, 5-HT7 y 5-HT1D."
         ),
         "stahl_mechanism": (
-            "Según describe Stahl, los receptores 5-HT3 y 5-HT7 se localizan sobre interneuronas GABAérgicas que frenan "
-            "la corteza prefrontal y el hipocampo. Al antagonizar dichos receptores, vortioxetina desinhibe la liberación "
-            "cortical e hipocampal de glutamato, acetilcolina, noradrenalina, dopamina e histamina, produciendo una mejora "
-            "cognitiva directa independiente del alivio afectivo."
+            "El antagonismo sobre receptores 5-HT3 y 5-HT7 situados en interneuronas GABAérgicas desinhibe la liberación "
+            "cortical e hipocampal de glutamato, acetilcolina, noradrenalina, dopamina e histamina. Esto mejora la "
+            "función ejecutiva y la velocidad de procesamiento de forma directa, más allá del alivio afectivo."
         ),
         "jufe_clinical": (
-            "Recomendada en las guías CANMAT y en las actualizaciones de Jufe como opción de primera línea cuando el "
-            "paciente presenta 'niebla mental', fallos de memoria de trabajo o requiere preservar su rendimiento laboral/académico "
-            "sin disfunción sexual ni aumento de peso."
+            "Destacada en las guías CANMAT y actualizaciones de Jufe como elección preferente cuando existen síntomas "
+            "cognitivos residuales ('niebla mental', déficit atencional), disfunción sexual previa por ISRS o necesidad "
+            "de preservar el desempeño académico/laboral."
         ),
         "adverse_profile": (
-            "Náuseas leves a moderadas durante los primeros 5-7 días (se reducen administrándola después de comer); "
-            "incidencia de disfunción sexual y ganancia ponderal comparable al placebo."
+            "Náuseas transitorias en la primera semana (se reducen administrándola tras las comidas); tasas de disfunción "
+            "sexual y aumento de peso similares a placebo."
+        ),
+        "safety_cyp": (
+            "Metabolizada principalmente por CYP2D6; reducir dosis a la mitad si se coadministra con inhibidores potentes de CYP2D6 (bupropión, fluoxetina)."
         ),
         "clinical_pearls": (
-            "Es el fármaco que produce el mayor incremento metabólico directo en dlPFC e hipocampo dentro de las monoterapias orales."
+            "Logra la mayor reactivación metabólica directa en dlPFC e hipocampo dentro de las monoterapias orales."
         ),
-        "references": "Stahl SM, Essential Psychopharmacology (5ª ed., Cap. 7, pp. 338-346); McIntyre RS et al., Int J Neuropsychopharmacol; CANMAT 2023.",
+        "references": "Stahl SM (5ª ed., Cap. 7, pp. 338-346); McIntyre RS et al., Int J Neuropsychopharmacol 2014; CANMAT 2023.",
         "circuit_modulation": {
             "dlPFC_L": +0.88,
             "dlPFC_R": +0.86,
@@ -431,32 +443,36 @@ INTERVENTIONS = {
         "onset_speed": "standard",
     },
     "Bupropion_NDRI": {
-        "name": "Bupropión XL (Inhibidor de Recaptación de Noradrenalina y Dopamina — NDRI)",
-        "short_name": "Bupropión XL (Dopaminérgico/NA)",
-        "category": "Primera Línea / Potenciación — Perfil Activador y Anti-Anhedónico",
-        "primary_focus": "Reactivación selectiva del Núcleo Accumbens y del circuito mesolímbico (anhedonia, apatía, fatiga y abulia).",
+        "name": "[1ª Línea] Bupropión XL (Inhibidor de Recaptación NA/DA 150-300 mg)",
+        "short_name": "Bupropión XL (NDRI)",
+        "line_badge": "Primera Línea / Potenciación — Perfil Dopaminérgico Anti-Anhedónico (Nivel 1)",
+        "synapse_type": "DAT_NET",
+        "primary_focus": "Reactivación selectiva del Núcleo Accumbens y del circuito mesolímbico (anhedonia, apatía, fatiga e hipersomnia).",
         "targets": (
-            "Inhibición de los transportadores de dopamina (DAT) y noradrenalina (NET) a través de su metabolito activo "
-            "hidroxibupropión, sin actividad directa sobre el sistema serotoninérgico."
+            "Inhibición de los transportadores de dopamina (DAT) y noradrenalina (NET) mediante su metabolito activo "
+            "hidroxibupropión, sin acción directa sobre transportadores o receptores serotoninérgicos."
         ),
         "stahl_mechanism": (
-            "Eleva la disponibilidad sináptica de dopamina en el estriado ventral (núcleo accumbens) y de dopamina y "
-            "noradrenalina en la corteza prefrontal dorsolateral. De este modo revierte la anhedonia anticipatoria y la "
-            "anergia motora sin estimular receptores 5-HT2A/2C, evitando el embotamiento emocional y la disfunción sexual."
+            "Incrementa la transmisión dopaminérgica en el estriado ventral (núcleo accumbens) y catecolaminérgica en "
+            "la corteza prefrontal dorsolateral, revirtiendo la anhedonia anticipatoria y la anergia sin estimular "
+            "receptores 5-HT2A/2C (evitando embotamiento afectivo y disfunción sexual)."
         ),
         "jufe_clinical": (
-            "Jufe destaca su utilidad de primera elección en distimia o depresión con predominio de apatía, hipersomnia "
-            "y anergia, así como en combinación con ISRS para rescatar síntomas residuales motivacionales. Contraindicado "
-            "en pacientes con antecedentes de epilepsia, trastornos de la conducta alimentaria activos o abstinencia alcohólica."
+            "Jufe subraya su utilidad en distimia con predominio de apatía y anergia, así como en combinación con ISRS "
+            "para rescatar síntomas motivacionales residuales. Contraindicado en antecedentes de convulsiones, bulimia/anorexia "
+            "nerviosa activa o abstinencia brusca de alcohol/benzodiacepinas."
         ),
         "adverse_profile": (
-            "Insomnio de conciliación si se administra después del mediodía, sequedad bucal, inquietud leve; reducción "
-            "dosis-dependiente del umbral convulsivo en dosis superiores a 450 mg/día."
+            "Insomnio inicial si se toma después del mediodía, sequedad bucal, inquietud leve; reducción dosis-dependiente "
+            "del umbral convulsivo en dosis >450 mg/día."
+        ),
+        "safety_cyp": (
+            "Inhibidor potente de CYP2D6 (eleva niveles de metoprolol, venlafaxina, vortioxetina y tricíclicos); metabolizado por CYP2B6."
         ),
         "clinical_pearls": (
-            "Muestra el impacto más específico sobre el núcleo accumbens (circuito de recompensa), pero menor efecto calmante directo sobre la amígdala si hay ansiedad severa."
+            "Produce la mayor normalización específica en el núcleo accumbens, aunque ofrece menor freno directo sobre la amígdala si predomina ansiedad aguda."
         ),
-        "references": "Stahl SM, Essential Psychopharmacology (5ª ed., Cap. 7, pp. 328-334); Jufe GS, Psicofarmacología Práctica (4ª ed.).",
+        "references": "Stahl SM (5ª ed., Cap. 7, pp. 328-334); Jufe GS (4ª ed.); Patel K et al., CNS Drugs 2016.",
         "circuit_modulation": {
             "dlPFC_L": +0.78,
             "dlPFC_R": +0.74,
@@ -479,129 +495,138 @@ INTERVENTIONS = {
         },
         "onset_speed": "standard",
     },
-    "Potenciacion_Litio_Aripiprazol": {
-        "name": "Potenciación (Antidepresivo + Litio o Aripiprazol en dosis bajas)",
-        "short_name": "Potenciación (Litio / Aripiprazol)",
-        "category": "Segunda Línea / Depresión Resistente y Profilaxis de Recurrencias",
-        "primary_focus": "Sinergia neuroestructural en hipocampo y corteza cingulada, estabilización dopaminérgica y protección antisuicida.",
+    "Potenciacion_Atipicos": {
+        "name": "[2ª Línea] Potenciación con Aripiprazol (2-10 mg) o Quetiapina XR (150-300 mg)",
+        "short_name": "Potenciación (Aripiprazol / Quetiapina)",
+        "line_badge": "Segunda Línea — Estrategia de Potenciación de Primera Elección (Nivel 1 — CANMAT)",
+        "synapse_type": "AUG_D2_5HT",
+        "primary_focus": "Estabilización dopaminérgica estriatal, bloqueo 5-HT2A/5-HT7 y rescate ante respuesta parcial a ISRS/IRSN.",
         "targets": (
-            "Litio (litemia 0.6-0.8 mEq/L): inhibición intracelular de la enzima GSK-3beta e inositol monofosfatasa. "
-            "Aripiprazol (2-10 mg/día): agonismo parcial D2/D3 y 5-HT1A con antagonismo 5-HT2A y 5-HT7."
+            "Aripiprazol (2-10 mg): agonismo parcial D2/D3 y 5-HT1A + antagonismo 5-HT2A/5-HT7. "
+            "Quetiapina XR (150-300 mg): antagonismo D2/5-HT2A + inhibición de NET (norquetiapina) + agonismo parcial 5-HT1A."
         ),
         "stahl_mechanism": (
-            "El litio bloquea la enzima pro-apoptótica GSK-3beta, activando factores neuroprotectores (Bcl-2, beta-catenina "
-            "y BDNF) que detienen la pérdida de volumen gris en hipocampo y corteza cingulada anterior, además de reducir "
-            "el riesgo suicida de forma específica. Aripiprazol en dosis bajas modula el tono dopaminérgico estriatal "
-            "cuando la respuesta a monoterapia monoaminérgica fue insuficiente."
+            "En dosis bajas sobre un antidepresivo de base, aripiprazol actúa como estabilizador dopaminérgico en vías "
+            "mesocorticales/estriatales y desinhibe monoaminas corticales vía bloqueo 5-HT2A/5-HT7, acelerando la respuesta "
+            "clínica entre las semanas 2 y 4."
         ),
         "jufe_clinical": (
-            "Guías CANMAT (Nivel 1 de evidencia) y Jufe ubican a aripiprazol en dosis bajas y al litio como las estrategias "
-            "de potenciación mejor validadas ante respuesta parcial tras 6-8 semanas de un antidepresivo en dosis plenas."
+            "Tanto CANMAT como Jufe posicionan la potenciación con aripiprazol en dosis bajas como la estrategia de "
+            "rescate más respaldada cuando tras 6-8 semanas de dosis óptimas de ISRS/IRSN la remisión es incompleta."
         ),
         "adverse_profile": (
-            "Aripiprazol: acatisia leve dosis-dependiente (se previene iniciando con 2-2.5 mg/día). Litio: temblor fino, "
-            "sed/poliuria; requiere monitoreo periódico de litemia, función renal (creatinina) y perfil tiroideo (TSH)."
+            "Aripiprazol: acatisia leve (se minimiza iniciando con 2-2.5 mg/día). Quetiapina XR: sedación, somnolencia y "
+            "riesgo metabólico (controlar glucemia, lípidos y peso)."
+        ),
+        "safety_cyp": (
+            "Aripiprazol: sustrato de CYP2D6 y CYP3A4 (ajustar dosis si se asocia a fluoxetina o paroxetina)."
         ),
         "clinical_pearls": (
-            "Acelera la respuesta clínica entre las semanas 2 y 4 y ofrece máxima neuroprotección hipocampal en pacientes con múltiples recaídas."
+            "Acelera el acoplamiento prefrontal-límbico sin necesidad de suspender el antidepresivo inicial cuando hubo respuesta parcial."
         ),
-        "references": "CANMAT 2023 Guidelines (Lam RW et al.); Cipriani A et al. (Litio y prevención de suicidio), BMJ; Stahl SM (5ª ed.).",
+        "references": "CANMAT 2023 Guidelines (Lam RW et al.); Nelson JC & Papakostas GI, Am J Psychiatry 2009; Stahl SM (5ª ed.).",
         "circuit_modulation": {
             "dlPFC_L": +0.84,
             "dlPFC_R": +0.82,
+            "sgACC": -0.82,
+            "dACC": +0.76,
+            "Amygdala_L": -0.82,
+            "Amygdala_R": -0.80,
+            "Hippocampus_L": +0.78,
+            "Hippocampus_R": +0.76,
+            "NAcc_L": +0.84,
+            "NAcc_R": +0.82,
+            "PCC": -0.78,
+            "Insula_L": -0.74,
+        },
+        "conn_modulation": {
+            "DMN_Rumination": -0.78,
+            "TopDown_Control": +0.82,
+            "Reward_Drive": +0.84,
+            "Salience_Switch": +0.76,
+        },
+        "onset_speed": "fast_aug",
+    },
+    "Potenciacion_Litio": {
+        "name": "[2ª Línea] Potenciación con Carbonato de Litio (Litemia 0.6-0.8 mEq/L)",
+        "short_name": "Potenciación con Litio",
+        "line_badge": "Segunda Línea — Neuroprotección Estructural y Profilaxis Antisuicida (Nivel 1)",
+        "synapse_type": "LITHIUM_GSK3",
+        "primary_focus": "Inhibición de GSK-3beta, recuperación de volumen hipocampal (ENIGMA) y reducción específica del riesgo suicida.",
+        "targets": (
+            "Modulación intracelular directa: inhibición de glucógeno sintasa quinasa 3-beta (GSK-3beta) e inositol monofosfatasa."
+        ),
+        "stahl_mechanism": (
+            "Al inhibir GSK-3beta, el litio activa factores neurotróficos y antiapoptóticos (Bcl-2, beta-catenina y BDNF), "
+            "promoviendo neurogénesis en el giro dentado del hipocampo y aumentando el volumen de sustancia gris en corteza "
+            "cingulada anterior, además de reducir la impulsividad y la ideación suicida."
+        ),
+        "jufe_clinical": (
+            "Jufe y CANMAT lo recomiendan como estrategia de potenciación de primer orden en TDM recurrente grave, "
+            "antecedentes de ideación/conducta suicida o sospecha de espectro bipolar oculto."
+        ),
+        "adverse_profile": (
+            "Temblor postural fino, sed/poliuria, molestias digestivas iniciales; requiere monitoreo periódico de litemia, "
+            "función renal (creatinina/filtrado glomerular) y función tiroidea (TSH)."
+        ),
+        "safety_cyp": (
+            "No se metaboliza por CYP450 (excreción renal pura); precaución con AINEs, IECA/ARA-II y diuréticos tiazídicos que elevan la litemia."
+        ),
+        "clinical_pearls": (
+            "Es la intervención con mayor respaldo en neuroprotección volumétrica hipocampal y reducción de mortalidad por suicidio."
+        ),
+        "references": "Cipriani A et al., BMJ 2013; 346:f3646; ENIGMA-MDD; Jufe GS (4ª ed.); Stahl SM (5ª ed.).",
+        "circuit_modulation": {
+            "dlPFC_L": +0.82,
+            "dlPFC_R": +0.80,
             "sgACC": -0.86,
             "dACC": +0.78,
             "Amygdala_L": -0.85,
             "Amygdala_R": -0.84,
-            "Hippocampus_L": +0.92,
-            "Hippocampus_R": +0.90,
-            "NAcc_L": +0.80,
-            "NAcc_R": +0.78,
+            "Hippocampus_L": +0.94,
+            "Hippocampus_R": +0.92,
+            "NAcc_L": +0.76,
+            "NAcc_R": +0.74,
             "PCC": -0.80,
             "Insula_L": -0.76,
         },
         "conn_modulation": {
             "DMN_Rumination": -0.82,
             "TopDown_Control": +0.84,
-            "Reward_Drive": +0.80,
+            "Reward_Drive": +0.76,
             "Salience_Switch": +0.78,
         },
         "onset_speed": "fast_aug",
     },
-    "Esketamina_Glutamatergica": {
-        "name": "Esketamina Intranasal / Ketamina (Modulación Glutamatérgica Rápida)",
-        "short_name": "Esketamina (Glutamatérgica Rápida)",
-        "category": "Depresión Resistente al Tratamiento (TRD) / Riesgo Agudo",
-        "primary_focus": "Sinaptogénesis ultrarrápida en corteza prefrontal e hipocampo (24-72 h) y apagado agudo de corteza subgenual.",
-        "targets": (
-            "Antagonismo no competitivo de receptores glutamatérgicos NMDA localizados en interneuronas GABAérgicas corticales."
-        ),
-        "stahl_mechanism": (
-            "Al frenar las interneuronas GABAérgicas inhibidoras, desencadena una ráfaga rápida de glutamato que activa "
-            "receptores postsinápticos AMPA, abre canales de calcio voltaje-dependientes, libera BDNF en cuestión de horas "
-            "y activa la vía intracelular mTORC1, generando nuevas espinas dendríticas en dlPFC e hipocampo en 24-72 horas."
-        ),
-        "jufe_clinical": (
-            "Reservada para TDM resistente (fallo a >= 2 antidepresivos en dosis y duración adecuadas) o depresión grave con "
-            "ideación suicida aguda. Debe administrarse siempre asociada a un antidepresivo oral y bajo observación médica."
-        ),
-        "adverse_profile": (
-            "Síntomas disociativos transitorios (30-90 minutos post-aplicación), elevación transitoria de la tensión arterial, "
-            "mareos y sedación leve; exige control de signos vitales durante 2 horas en el centro asistencial."
-        ),
-        "clinical_pearls": (
-            "Demuestra que la depresión severa es una sinaptopatía reversible: logra en días una remodelación de redes que las monoaminas tardan semanas."
-        ),
-        "references": "Duman RS et al., Nature Medicine / Science; Daly EJ et al., JAMA Psychiatry; Stahl SM (5ª ed., Cap. 7, pp. 350-358).",
-        "circuit_modulation": {
-            "dlPFC_L": +0.90,
-            "dlPFC_R": +0.88,
-            "sgACC": -0.92,
-            "dACC": +0.82,
-            "Amygdala_L": -0.88,
-            "Amygdala_R": -0.86,
-            "Hippocampus_L": +0.88,
-            "Hippocampus_R": +0.86,
-            "NAcc_L": +0.82,
-            "NAcc_R": +0.80,
-            "PCC": -0.86,
-            "Insula_L": -0.82,
-        },
-        "conn_modulation": {
-            "DMN_Rumination": -0.88,
-            "TopDown_Control": +0.90,
-            "Reward_Drive": +0.82,
-            "Salience_Switch": +0.84,
-        },
-        "onset_speed": "ultra_fast",
-    },
     "Combinado_Farmaco_Psicoterapia": {
-        "name": "Terapia Combinada: Antidepresivo + Psicoterapia (TCC / CBASP)",
+        "name": "[2ª Línea / Estándar Oro] Terapia Combinada: Antidepresivo + Psicoterapia (TCC / CBASP)",
         "short_name": "Combinada (Fármaco + TCC / CBASP)",
-        "category": "Estándar de Oro en TDM Recurrente Moderado-Grave y Distimia",
-        "primary_focus": "Doble regulación simultánea: freno límbico ascendente (fármaco) + control ejecutivo descendente (psicoterapia).",
+        "line_badge": "Estándar de Oro en Distimia y TDM Recurrente Moderado-Grave (Nivel 1)",
+        "synapse_type": "COMBO_TOP_BOTTOM",
+        "primary_focus": "Sinergia bidireccional: regulación límbica ascendente (fármaco) + fortalecimiento prefrontal descendente (TCC/CBASP).",
         "targets": (
-            "Sinergia neurobiológica entre la modulación monoaminérgica/neurotrófica subcortical (antidepresivo) y el "
-            "fortalecimiento cortical prefrontal mediante Terapia Cognitivo-Conductual (TCC) o CBASP (específico para distimia)."
+            "Modulación monoaminérgica/BDNF subcortical + aprendizaje asociativo y reestructuración ejecutiva cortical "
+            "(Terapia Cognitivo-Conductual o Sistema CBASP específico para depresión crónica/distimia)."
         ),
         "stahl_mechanism": (
-            "Estudios clásicos de neuroimagen funcional (Goldapple et al., Arch Gen Psychiatry; DeRubeis et al., Nat Rev Neurosci) "
-            "demuestran que los antidepresivos actúan de abajo hacia arriba ('bottom-up') calmando amígdala y corteza subgenual, "
-            "mientras que la psicoterapia actúa de arriba hacia abajo ('top-down') activando la corteza prefrontal dorsolateral "
-            "y el cíngulo dorsal para extinguir esquemas de desesperanza aprendida."
+            "Estudios de neuroimagen funcional (Goldapple et al.; DeRubeis et al.) demuestran mecanismos complementarios: "
+            "el fármaco atenúa la hiperactividad amigdalar y subgenual ('bottom-up'), mientras que la psicoterapia "
+            "fortalece la conectividad inhibitoria dlPFC -> amígdala ('top-down') y modifica patrones de evitación interpersonal."
         ),
         "jufe_clinical": (
-            "Tanto CANMAT como Jufe y los meta-análisis de Cuijpers coinciden en que en distimia y TDM recurrente grave, "
-            "el tratamiento combinado logra tasas de remisión sostenida significativamente mayores (~65-75%) y reduce a la mitad "
-            "la tasa de recaídas tras finalizar el tratamiento."
+            "Consenso unánime (CANMAT, APA, Jufe y meta-análisis de Cuijpers): en distimia y TDM recurrente grave, la "
+            "terapia combinada logra tasas de remisión superiores (~65-75%) y reduce a la mitad el riesgo de recaída tras el alta."
         ),
         "adverse_profile": (
-            "No agrega toxicidad farmacológica; requiere adherencia a sesiones semanales y trabajo activo intersesión."
+            "Sin toxicidad farmacológica añadida; requiere compromiso activo del paciente y continuidad en las sesiones."
+        ),
+        "safety_cyp": (
+            "Sin interacciones farmacocinéticas adicionales; facilita la adherencia terapéutica y la detección precoz de pródromos."
         ),
         "clinical_pearls": (
-            "Produce la restauración más equilibrada y duradera en todas las redes cerebrales y en las cuatro esferas de la vida del paciente."
+            "Produce la normalización más armónica y duradera de todas las redes cerebrales y de las dimensiones funcionales de la persona."
         ),
-        "references": "Goldapple K et al., Arch Gen Psychiatry 2004; DeRubeis RJ et al., Nat Rev Neurosci 2008; Cuijpers P et al., World Psychiatry 2020; CANMAT 2023.",
+        "references": "Goldapple K et al., Arch Gen Psychiatry 2004; 61:34-41; DeRubeis RJ et al., Nat Rev Neurosci 2008; Cuijpers P et al., World Psychiatry 2020.",
         "circuit_modulation": {
             "dlPFC_L": +0.94,
             "dlPFC_R": +0.92,
@@ -624,14 +649,140 @@ INTERVENTIONS = {
         },
         "onset_speed": "standard",
     },
+    "Esketamina_Glutamatergica": {
+        "name": "[3ª Línea / TRD] Esketamina Intranasal (56-84 mg) — Modulación Glutamatérgica Rápida",
+        "short_name": "Esketamina (Glutamatérgica Rápida)",
+        "line_badge": "Tercera Línea — Depresión Resistente al Tratamiento (TRD) y Riesgo Agudo (Nivel 1)",
+        "synapse_type": "NMDA_AMPA",
+        "primary_focus": "Sinaptogénesis ultrarrápida en dlPFC e hipocampo (24-72 h) y apagado agudo de corteza subgenual (sgACC).",
+        "targets": (
+            "Antagonismo no competitivo de receptores glutamatérgicos NMDA en interneuronas GABAérgicas corticales."
+        ),
+        "stahl_mechanism": (
+            "El bloqueo NMDA sobre interneuronas GABAérgicas tónicamente activas libera una ráfaga rápida de glutamato "
+            "que estimula receptores postsinápticos AMPA -> entrada de Ca2+ -> liberación inmediata de BDNF -> activación "
+            "de TrkB y vía mTORC1 -> formación de nuevas espinas dendríticas en 24-72 horas."
+        ),
+        "jufe_clinical": (
+            "Indicada en TDM resistente (fallo a >=2 antidepresivos en dosis y tiempo adecuados) o urgencia depresiva con "
+            "ideación suicida grave, siempre combinada con un antidepresivo oral y bajo supervisión médica."
+        ),
+        "adverse_profile": (
+            "Disociación transitoria (30-90 min post-dosis), elevación transitoria de tensión arterial, mareos y sedación; "
+            "exige monitoreo de signos vitales durante 2 horas en centro clínico."
+        ),
+        "safety_cyp": (
+            "Contraindicada en aneurismas vasculares, hemorragia intracerebral previa o hipertensión arterial no controlada."
+        ),
+        "clinical_pearls": (
+            "Evidencia que la depresión grave es una sinaptopatía reversible: logra en días una remodelación sináptica que las monoaminas tardan semanas."
+        ),
+        "references": "Duman RS et al., Nature Medicine / Science; Daly EJ et al., JAMA Psychiatry 2018; Stahl SM (5ª ed., Cap. 7, pp. 350-358).",
+        "circuit_modulation": {
+            "dlPFC_L": +0.90,
+            "dlPFC_R": +0.88,
+            "sgACC": -0.92,
+            "dACC": +0.82,
+            "Amygdala_L": -0.88,
+            "Amygdala_R": -0.86,
+            "Hippocampus_L": +0.88,
+            "Hippocampus_R": +0.86,
+            "NAcc_L": +0.82,
+            "NAcc_R": +0.80,
+            "PCC": -0.86,
+            "Insula_L": -0.82,
+        },
+        "conn_modulation": {
+            "DMN_Rumination": -0.88,
+            "TopDown_Control": +0.90,
+            "Reward_Drive": +0.82,
+            "Salience_Switch": +0.84,
+        },
+        "onset_speed": "ultra_fast",
+    },
+    "Neuromodulacion_rTMS": {
+        "name": "[3ª Línea / TRD] Estimulación Magnética Transcraneal Repetitiva (rTMS sobre dlPFC Izq.)",
+        "short_name": "Neuromodulación (rTMS dlPFC)",
+        "line_badge": "Tercera Línea / Segunda Línea — Neuromodulación Focal No Invasiva (Nivel 1 — CANMAT)",
+        "synapse_type": "RTMS_CIRCUIT",
+        "primary_focus": "Activación electromagnética focal directa de dlPFC izquierda (MNI -42, 34, 30) y normalización anticorrelacionada de sgACC.",
+        "targets": (
+            "Pulsos magnéticos focales de alta frecuencia (10-20 Hz o protocolo theta-burst iTBS) sobre corteza prefrontal dorsolateral izquierda."
+        ),
+        "stahl_mechanism": (
+            "Induce potenciación a largo plazo (LTP) en neuronas piramidales de la dlPFC izquierda, restableciendo su "
+            "inhibición funcional descendente sobre la corteza cingulada subgenual (BA 25) y la amígdala (Fox et al., Biol Psychiatry)."
+        ),
+        "jufe_clinical": (
+            "Aprobada por FDA y recomendada por CANMAT (Nivel 1) en pacientes que no respondieron a 1-2 ensayos farmacológicos "
+            "o que no toleran efectos adversos sistémicos de la medicación."
+        ),
+        "adverse_profile": (
+            "Cefalea tensional leve o molestia local en cuero cabelludo durante las primeras sesiones; riesgo de convulsión extremadamente bajo (<0.1%)."
+        ),
+        "safety_cyp": (
+            "Sin interacciones farmacológicas ni efectos sistémicos; contraindicada en pacientes con implantes metálicos ferromagnéticos intracraneales o cocleares."
+        ),
+        "clinical_pearls": (
+            "Demuestra la especificidad anatómica de los circuitos: estimular un nodo cortical preciso (dlPFC) apaga por conectividad funcional un nodo límbico profundo (sgACC)."
+        ),
+        "references": "Fox MD et al., Biol Psychiatry 2012; Blumberger DM et al. (THREE-D Trial), Lancet 2018; CANMAT 2023.",
+        "circuit_modulation": {
+            "dlPFC_L": +0.92,
+            "dlPFC_R": +0.76,
+            "sgACC": -0.88,
+            "dACC": +0.80,
+            "Amygdala_L": -0.80,
+            "Amygdala_R": -0.74,
+            "Hippocampus_L": +0.74,
+            "Hippocampus_R": +0.70,
+            "NAcc_L": +0.72,
+            "NAcc_R": +0.70,
+            "PCC": -0.80,
+            "Insula_L": -0.70,
+        },
+        "conn_modulation": {
+            "DMN_Rumination": -0.82,
+            "TopDown_Control": +0.92,
+            "Reward_Drive": +0.72,
+            "Salience_Switch": +0.78,
+        },
+        "onset_speed": "fast_aug",
+    },
 }
 
 TIMEPOINTS = {
     0: {"label": "Semana 0 (Basal sin tratamiento)", "weeks": 0},
-    2: {"label": "Semana 2 (Ocupación receptora / Fase aguda)", "weeks": 2},
-    6: {"label": "Semana 6 (Desensibilización 5-HT1A / Inicio BDNF)", "weeks": 6},
+    2: {"label": "Semana 2 (Ocupación receptora / Fase inicial)", "weeks": 2},
+    6: {"label": "Semana 6 (Desensibilización 5-HT1A / Cascada BDNF)", "weeks": 6},
     12: {"label": "Semana 12 (Remisión clínica y sinaptogénesis)", "weeks": 12},
     52: {"label": "Semana 52 (Mantenimiento y neuroprotección)", "weeks": 52},
+}
+
+# ==============================================================================
+# 4. ASISTENTE DE SÍNTOMAS RESIDUALES Y CASOS CLÍNICOS
+# ==============================================================================
+RESIDUAL_SCENARIOS = {
+    "Persiste anhedonia, apatía y fatiga tras 6-8 semanas con ISRS": {
+        "neuro_cause": "Hipoactividad persistente en el circuito dopaminérgico mesolímbico (Núcleo Accumbens) y embotamiento serotoninérgico sobre vías mesocorticales (Stahl, Cap. 7).",
+        "recommended_action": "Potenciar con Bupropión XL (150-300 mg/día) o realizar cambio (switch) a Bupropión XL o IRSN (Venlafaxina/Duloxetina), sumando Activación Conductual.",
+        "evidence": "Estudio STAR*D (Nivel 2) y Guías CANMAT 2023 (Nivel 1 de evidencia para potenciación con bupropión).",
+    },
+    "Persiste 'niebla mental', déficit atencional y fallos de memoria": {
+        "neuro_cause": "Hipometabolismo residual en Corteza Prefrontal Dorsolateral (dlPFC) e Hipocampo pese a la mejoría parcial del ánimo triste.",
+        "recommended_action": "Cambio (switch) a Vortioxetina (10-20 mg/día) por su acción antagonista 5-HT3/5-HT7 procognitiva directa, o potenciación con rTMS sobre dlPFC izquierda.",
+        "evidence": "McIntyre RS et al. (FOCUS/CONNECT trials) y Guías CANMAT 2023 (único antidepresivo con recomendación de Nivel 1 específica para disfunción cognitiva).",
+    },
+    "Persiste rumiación severa, desesperanza o ideación suicida": {
+        "neuro_cause": "Hiperactividad sostenida en Corteza Cingulada Subgenual (sgACC / BA25) y acoplamiento rígido de la Red Neuronal por Defecto (PCC <-> sgACC).",
+        "recommended_action": "Potenciación con Carbonato de Litio (litemia 0.6-0.8 mEq/L) o Aripiprazol (2-5 mg/día) + Psicoterapia estructurada (TCC / CBASP). Si hay resistencia >=2 ensayos o urgencia aguda: Esketamina intranasal.",
+        "evidence": "Cipriani A et al., BMJ (efecto antisuicida del litio); Daly EJ et al., JAMA Psychiatry (esketamina); Jufe (4ª ed.).",
+    },
+    "Fallo terapéutico tras >= 2 ensayos antidepresivos adecuados (Depresión Resistente - TRD)": {
+        "neuro_cause": "Pérdida de plasticidad sináptica cortico-límbica y disfunción glutamatérgica/de redes que no responde a modulación monoaminérgica convencional.",
+        "recommended_action": "1) Reevaluar diagnóstico (descartar bipolaridad oculta, hipotiroidismo, apnea del sueño, consumo de sustancias). 2) Indicar Esketamina intranasal asociada a antidepresivo oral o Estimulación Magnética Transcraneal (rTMS).",
+        "evidence": "CANMAT 2023 / FDA / Jufe Psicofarmacología Práctica (4ª ed.).",
+    },
 }
 
 CLINICAL_CASES = {
@@ -646,13 +797,13 @@ CLINICAL_CASES = {
         ),
         "discussion_points": [
             "Diferenciar distimia de rasgos depresivos de personalidad: la respuesta neurobiológica y funcional al tratamiento demuestra su naturaleza de trastorno afectivo crónico (Jufe, Cap. Trastornos Depresivos).",
-            "En circuitos fronto-estriatales hipofuncionantes (Núcleo Accumbens muy disminuido), un fármaco con perfil dopaminérgico/noradrenérgico (Bupropión) o multimodal (Vortioxetina) combinado con psicoterapia CBASP rompe el ciclo de desesperanza aprendida.",
+            "En circuitos fronto-estriatales hipofuncionantes (Núcleo Accumbens Z = -1.95), un fármaco con perfil dopaminérgico/noradrenérgico (Bupropión) o multimodal (Vortioxetina) combinado con psicoterapia CBASP rompe el ciclo de desesperanza aprendida.",
             "Duración mínima recomendada de mantenimiento: al menos 2 años tras alcanzar remisión funcional completa (Guías CANMAT 2023).",
         ],
     },
     "Caso 2 — TDM Recurrente (4to Episodio) con Rumiación Severa": {
         "phenotype": "TDM_Recurrente",
-        "recommended_intervention": "Potenciacion_Litio_Aripiprazol",
+        "recommended_intervention": "Potenciacion_Litio",
         "vignette": (
             "Varón de 44 años, docente. Cuarto episodio depresivo mayor en 11 años tras suspender escitalopram por cuenta "
             "propia hace 4 meses al sentirse 'ya curado'. Presenta despertar precoz, pérdida de 5 kg, rumiación culposa "
@@ -661,7 +812,7 @@ CLINICAL_CASES = {
         "discussion_points": [
             "Evidencia de neuroprogresión y fenómeno de kindling: cada episodio sin profilaxis acorta el intervalo libre y reduce volumen hipocampal (Consorcio ENIGMA-MDD).",
             "Con 3 o más episodios previos, las guías CANMAT y Jufe indican tratamiento farmacológico de mantenimiento prolongado o indefinido.",
-            "Si la respuesta a monoterapia es parcial, la potenciación con aripiprazol (2-5 mg/día) o litio restaura el control prefrontal y ejerce neuroprotección antisuicida.",
+            "La potenciación con carbonato de litio restaura el control prefrontal, favorece el trofismo hipocampal y ejerce neuroprotección antisuicida.",
         ],
     },
     "Caso 3 — Doble Depresión con Síntomas Cognitivos Residuales": {
@@ -680,7 +831,7 @@ CLINICAL_CASES = {
 }
 
 # ==============================================================================
-# 4. MOTOR DE SIMULACIÓN NEUROBIOLÓGICA Y TRAYECTORIAS
+# 5. MOTOR DE SIMULACIÓN NEUROBIOLÓGICA Y TRAYECTORIAS
 # ==============================================================================
 def compute_temporal_factor(weeks: int, onset_speed: str) -> float:
     if weeks <= 0:
@@ -694,19 +845,26 @@ def compute_temporal_factor(weeks: int, onset_speed: str) -> float:
     return mapping.get(weeks, min(1.0, weeks / 12.0))
 
 
+def _classify_z_state(z_val: float) -> str:
+    if z_val > 0.50:
+        return "Hiperactividad relativa"
+    elif z_val < -0.50:
+        return "Hipoactividad relativa"
+    return "Equilibrio eutímico"
+
+
 def _classify_z_change(z_base: float, z_curr: float) -> str:
-    if abs(z_curr) <= 0.45:
-        return "Normalizado (Rango eutímico fisiológico)"
+    if abs(z_curr) <= 0.50:
+        return "Normalizado (Rango eutímico)"
     improvement = abs(z_base) - abs(z_curr)
     pct_impr = (improvement / max(abs(z_base), 0.1)) * 100.0
     if pct_impr >= 55:
-        return f"Mejoría marcada ({pct_impr:.0f}% hacia la eutimia)"
+        return f"Mejoría marcada ({pct_impr:.0f}%)"
     elif pct_impr >= 20:
-        return f"Mejoría progresiva ({pct_impr:.0f}% hacia la eutimia)"
+        return f"Mejoría progresiva ({pct_impr:.0f}%)"
     elif pct_impr > 0:
-        return f"Cambio inicial incipiente ({pct_impr:.0f}%)"
-    else:
-        return "Activación transitoria inicial (adaptación receptora)"
+        return f"Cambio inicial ({pct_impr:.0f}%)"
+    return "Adaptación receptora inicial"
 
 
 def simulate_brain_state(phenotype_key: str, intervention_key: str, weeks: int) -> dict:
@@ -760,6 +918,8 @@ def simulate_brain_state(phenotype_key: str, intervention_key: str, weeks: int) 
     affective = round(min(96.0, b_clin["affective"] + (94.0 - b_clin["affective"]) * aff_mod), 1)
     somatic_sleep = round(min(96.0, b_clin["somatic_sleep"] + (94.0 - b_clin["somatic_sleep"]) * som_mod), 1)
     social_work = round(min(96.0, b_clin["social_work"] + (94.0 - b_clin["social_work"]) * soc_mod), 1)
+    sleep_arch = round(min(96.0, b_clin["sleep_architecture"] + (94.0 - b_clin["sleep_architecture"]) * som_mod), 1)
+    inflam_idx = round(max(0.98, b_clin["inflammation_index"] - (b_clin["inflammation_index"] - 1.0) * recovery), 2)
 
     return {
         "z_scores": current_z,
@@ -773,6 +933,8 @@ def simulate_brain_state(phenotype_key: str, intervention_key: str, weeks: int) 
         "affective": affective,
         "somatic_sleep": somatic_sleep,
         "social_work": social_work,
+        "sleep_architecture": sleep_arch,
+        "inflammation_index": inflam_idx,
         "temporal_factor": round(tf, 2),
     }
 
@@ -794,41 +956,39 @@ def build_dynamic_neuro_explanation(phenotype_key: str, intervention_key: str, w
     if weeks == 0:
         headline = f"Estado Basal Sin Tratamiento — {pheno['label']} ({pheno['code']})"
         what_happens = (
-            f"{pheno['summary']} En las imágenes superiores (3D y corte ortogonal), los focos en "
-            f"rojo/ámbar señalan hiperactividad límbica y de rumiación (sgACC Z = {z['sgACC']:+.2f}, Amígdala Izq. "
-            f"Z = {z['Amygdala_L']:+.2f}), mientras que las zonas en azul cian muestran hipofunción ejecutiva y "
-            f"motivacional (dlPFC Izq. Z = {z['dlPFC_L']:+.2f}, Núcleo Accumbens Z = {z['NAcc_L']:+.2f})."
+            f"{pheno['summary']} En los visores superiores se observa hiperactividad relativa en áreas límbicas y de "
+            f"rumiación (sgACC Z = {z['sgACC']:+.2f}, Amígdala Izq. Z = {z['Amygdala_L']:+.2f}) combinada con "
+            f"hipoactividad relativa en circuitos ejecutivos y motivacionales (dlPFC Izq. Z = {z['dlPFC_L']:+.2f}, "
+            f"Núcleo Accumbens Izq. Z = {z['NAcc_L']:+.2f})."
         )
         visual_guide = (
-            "Cómo leer la imagen ahora: Observe la línea roja gruesa entre el Precúneo (PCC) y la corteza subgenual (sgACC), "
-            "que representa el bucle de rumiación activa, y la línea celeste tenue entre dlPFC y Amígdala, que indica "
-            "pérdida del freno cortical."
+            "Cómo leer los visores en Semana 0: Compare en el panel derecho el corte 'Basal' frente a 'Actual' (idénticos en Semana 0). "
+            "Observe el tracto rojo grueso entre Precúneo (PCC) y sgACC (rumiación activa) y la debilidad del acoplamiento dlPFC-Amígdala."
         )
     else:
-        headline = f"Respuesta Neurobiológica en Semana {weeks} con {interv['name']}"
+        headline = f"Respuesta Neurobiológica en Semana {weeks} — {interv['name']}"
         reg_phrases = [f"{r[2]} (de Z = {r[3]:+.2f} a {r[4]:+.2f})" for r in top_regions]
         what_happens = (
-            f"Bajo {interv['short_name']}, el foco terapéutico principal actúa sobre: {interv['primary_focus']} "
-            f"En este horizonte temporal (Semana {weeks}), las tres estructuras con mayor normalización en el mapa "
-            f"cerebral son: {', '.join(reg_phrases)}. {interv['clinical_pearls']}"
+            f"Con {interv['short_name']}, el mecanismo terapéutico se orienta a: {interv['primary_focus']} "
+            f"En la Semana {weeks}, las tres estructuras con mayor desplazamiento hacia el rango eutímico (-0.50 a +0.50) "
+            f"son: {', '.join(reg_phrases)}. {interv['clinical_pearls']}"
         )
         if weeks == 2 and interv["onset_speed"] == "standard":
             visual_guide = (
-                "Cómo leer la imagen en Semana 2: Note que los colores rojos y azules casi no han desaparecido aún. "
-                "Esto ilustra el retardo neurobiológico de los antidepresivos monoaminérgicos: ya hay ocupación receptora, "
-                "pero los autorreceptores 5-HT1A aún están desensibilizándose antes de activar la cascada BDNF."
+                "Cómo leer los visores en Semana 2: Observe que los mapas de resonancia 'Basal' y 'Semana 2' aún son muy similares. "
+                "Esto refleja el retardo farmacodinámico de los antidepresivos monoaminérgicos: existe ocupación receptora, pero los "
+                "autorreceptores 5-HT1A todavía están desensibilizándose antes de activar la síntesis de BDNF."
             )
         elif weeks == 2 and interv["onset_speed"] == "ultra_fast":
             visual_guide = (
-                "Cómo leer la imagen en Semana 2: A diferencia de los antidepresivos convencionales, observe cómo el "
-                "color rojo intenso en sgACC y el azul en dlPFC ya se atenúan drásticamente por la sinaptogénesis rápida "
-                "mediada por receptores AMPA y vía mTORC1."
+                "Cómo leer los visores en Semana 2: Al comparar 'Basal' vs 'Semana 2', se aprecia una reducción temprana del foco "
+                "hipermetabólico en sgACC y reactivación de dlPFC por la sinaptogénesis rápida mediada por receptores AMPA y vía mTORC1."
             )
         else:
             visual_guide = (
-                f"Cómo leer la imagen en Semana {weeks}: Observe cómo los nodos cambian hacia color verde (rango eutímico "
-                f"Z cercano a 0.0), el halo rojo límbico se apaga y los tractos entre la corteza prefrontal (dlPFC), "
-                f"el núcleo accumbens (NAcc) y la amígdala se tornan verdes y gruesos, indicando recuperación del control ejecutivo y motivacional."
+                f"Cómo leer los visores en Semana {weeks}: En el comparador de resonancia (derecha) y en el gráfico de desplazamiento "
+                f"inferior, verifique cómo los nodos ingresan en la franja verde de equilibrio eutímico (-0.50 a +0.50) y los tractos "
+                f"prefrontales y mesolímbicos recuperan grosor y color verde."
             )
 
     return {
@@ -884,7 +1044,7 @@ def get_longitudinal_trajectories(phenotype_key: str) -> pd.DataFrame:
 
 
 # ==============================================================================
-# 5. VISUALIZACIÓN NEUROANATÓMICA 3D Y CORTES ORTOGONALES T1 + fMRI
+# 6. VISUALIZACIÓN DE ALTA PRECISIÓN: 3D, SPLIT-SCREEN T1+fMRI, DUMBBELL Y SINAPSIS
 # ==============================================================================
 def _generate_realistic_cortex_mesh(n_theta: int = 90, n_phi: int = 70):
     meshes = []
@@ -898,10 +1058,9 @@ def _generate_realistic_cortex_mesh(n_theta: int = 90, n_phi: int = 70):
         z = np.cos(U)
 
         x_hem = np.abs(x)
-        x_scaled = hemi * (3.5 + 64.0 * (np.maximum(x_hem, 0.0) ** 0.85))
-
+        x_scaled = hemi * (3.5 + 64.0 * np.power(np.clip(x_hem, 0.0, 1.0), 0.85))
         y_scaled = 88.0 * y - 14.0
-        frontal_taper = np.where(y_scaled > 20, 1.0 - 0.18 * ((y_scaled - 20) / 75.0) ** 1.6, 1.0)
+        frontal_taper = np.where(y_scaled > 20, 1.0 - 0.18 * np.power(np.maximum(y_scaled - 20.0, 0.0) / 75.0, 1.6), 1.0)
         x_scaled = x_scaled * frontal_taper
 
         z_scaled = 66.0 * z + 10.0
@@ -927,9 +1086,8 @@ def _generate_realistic_cortex_mesh(n_theta: int = 90, n_phi: int = 70):
     return meshes
 
 
-def _compute_surface_activation(x_grid, y_grid, z_grid, z_scores: dict) -> np.ndarray:
+def _compute_focal_activation(x_grid, y_grid, z_grid, z_scores: dict, sigma: float = 15.0) -> np.ndarray:
     activation = np.zeros_like(x_grid, dtype=float)
-    sigma = 22.0
     for node_id, info in MNI_NODES.items():
         nx, ny, nz = info["coords"]
         z_val = z_scores.get(node_id, 0.0)
@@ -959,7 +1117,7 @@ def build_3d_brain_figure(
     ]
 
     for idx, (xf, yf, zf) in enumerate(meshes):
-        act_surface = _compute_surface_activation(xf, yf, zf, z_scores)
+        act_surface = _compute_focal_activation(xf, yf, zf, z_scores, sigma=20.0)
         fig.add_trace(
             go.Surface(
                 x=xf,
@@ -969,26 +1127,24 @@ def build_3d_brain_figure(
                 colorscale=fmri_colorscale,
                 cmin=-2.2,
                 cmax=2.2,
-                opacity=0.26,
+                opacity=0.25,
                 showscale=(idx == 1),
                 colorbar=dict(
-                    title=dict(text="Actividad fMRI<br>(Z-score)", font=dict(color="#E2E8F0", size=11)),
+                    title=dict(text="Activación fMRI<br>(Z-score)", font=dict(color="#E2E8F0", size=11)),
                     tickvals=[-2.0, -1.0, 0.0, 1.0, 2.0],
-                    ticktext=["-2.0 Hipo", "-1.0", "0.0 Normal", "+1.0", "+2.0 Hiper"],
+                    ticktext=["-2.0 Hipo", "-1.0", "0.0 Eutimia", "+1.0", "+2.0 Hiper"],
                     tickfont=dict(color="#CBD5E1", size=10),
                     len=0.72,
                     thickness=12,
                     x=0.98,
                 ),
-                lighting=dict(ambient=0.60, diffuse=0.75, specular=0.25, roughness=0.5, fresnel=0.3),
+                lighting=dict(ambient=0.62, diffuse=0.75, specular=0.25, roughness=0.5, fresnel=0.3),
                 lightposition=dict(x=120, y=150, z=180),
                 hoverinfo="skip",
-                name="Corteza MNI152",
             )
         )
 
     primary_label_nodes = {"dlPFC_L", "dlPFC_R", "sgACC", "Amygdala_L", "Hippocampus_L", "NAcc_R", "PCC", "Insula_L"}
-
     node_x, node_y, node_z = [], [], []
     node_sizes, node_colors, node_texts, node_hover = [], [], [], []
 
@@ -998,21 +1154,16 @@ def build_3d_brain_figure(
         node_x.append(nx)
         node_y.append(ny)
         node_z.append(nz)
-        node_sizes.append(12.0 + 5.0 * abs(zv))
-        if zv >= 0.45:
-            node_colors.append("#EF4444" if zv >= 1.2 else "#F59E0B")
-        elif zv <= -0.45:
-            node_colors.append("#0EA5E9" if zv <= -1.2 else "#38BDF8")
+        node_sizes.append(12.5 + 5.0 * abs(zv))
+        if zv > 0.50:
+            node_colors.append("#EF4444" if zv >= 1.25 else "#F59E0B")
+        elif zv < -0.50:
+            node_colors.append("#0284C7" if zv <= -1.25 else "#38BDF8")
         else:
             node_colors.append("#10B981")
 
         node_texts.append(info["short"] if (show_labels and node_id in primary_label_nodes) else "")
-
-        estado_txt = (
-            "Hiperactividad límbica / rumiación"
-            if zv >= 0.45
-            else ("Hipoactividad / déficit metabólico" if zv <= -0.45 else "Rango eutímico normalizado")
-        )
+        estado_txt = _classify_z_state(zv)
         node_hover.append(
             f"<b>{info['name']}</b><br>"
             f"Red: {info['network']}<br>"
@@ -1032,20 +1183,19 @@ def build_3d_brain_figure(
             marker=dict(
                 size=node_sizes,
                 color=node_colors,
-                opacity=0.96,
+                opacity=0.97,
                 line=dict(color="#FFFFFF", width=1.6),
             ),
             hovertemplate="%{customdata}<extra></extra>",
             customdata=node_hover,
-            name="Nodos Cortico-Límbicos",
         )
     )
 
     if show_tracts:
         tracts_spec = [
-            ("PCC", "sgACC", "DMN_Rumination", "Bucle de Rumiación (PCC <-> sgACC)", "#EF4444", "#64748B"),
-            ("dlPFC_L", "Amygdala_L", "TopDown_Control", "Control Ejecutivo Top-Down (dlPFC -> Amígdala)", "#38BDF8", "#10B981"),
-            ("dlPFC_R", "Amygdala_R", "TopDown_Control", "Control Ejecutivo Derecho", "#38BDF8", "#10B981"),
+            ("PCC", "sgACC", "DMN_Rumination", "Acoplamiento DMN (PCC <-> sgACC)", "#EF4444", "#64748B"),
+            ("dlPFC_L", "Amygdala_L", "TopDown_Control", "Regulación Top-Down (dlPFC -> Amígdala)", "#38BDF8", "#10B981"),
+            ("dlPFC_R", "Amygdala_R", "TopDown_Control", "Regulación Top-Down Der.", "#38BDF8", "#10B981"),
             ("NAcc_L", "dlPFC_L", "Reward_Drive", "Circuito Motivacional (NAcc <-> dlPFC)", "#F59E0B", "#10B981"),
             ("NAcc_R", "dACC", "Reward_Drive", "Vigor Hedónico (NAcc <-> dACC)", "#F59E0B", "#10B981"),
             ("Insula_L", "dACC", "Salience_Switch", "Red de Saliencia (Ínsula <-> dACC)", "#A855F7", "#10B981"),
@@ -1060,33 +1210,28 @@ def build_3d_brain_figure(
             curve = np.outer((1 - t) ** 2, p0) + np.outer(2 * (1 - t) * t, mid) + np.outer(t ** 2, p2)
 
             val = connectivity.get(conn_key, 0.5)
-            if conn_key == "DMN_Rumination":
-                is_healthy = val <= 0.42
-                line_w = 3.0 + 7.5 * val
-            else:
-                is_healthy = val >= 0.65
-                line_w = 2.5 + 7.0 * val
+            is_healthy = (val <= 0.42) if conn_key == "DMN_Rumination" else (val >= 0.65)
+            line_w = (3.0 + 7.5 * val) if conn_key == "DMN_Rumination" else (2.5 + 7.0 * val)
 
-            tract_color = c_norm if is_healthy else c_alt
             fig.add_trace(
                 go.Scatter3d(
                     x=curve[:, 0],
                     y=curve[:, 1],
                     z=curve[:, 2],
                     mode="lines",
-                    line=dict(color=tract_color, width=line_w),
+                    line=dict(color=(c_norm if is_healthy else c_alt), width=line_w),
                     opacity=0.90,
                     hoverinfo="text",
-                    hovertext=f"<b>{label}</b><br>Fuerza de acoplamiento: <b>{val*100:.0f}%</b>",
+                    hovertext=f"<b>{label}</b><br>Índice de acoplamiento: <b>{val*100:.0f}%</b>",
                     showlegend=False,
                 )
             )
 
     cameras = {
-        "3/4 Antero-Lateral": dict(eye=dict(x=-1.05, y=0.95, z=0.45)),
-        "Vista Sagital Izquierda": dict(eye=dict(x=-1.45, y=0.0, z=0.08)),
-        "Vista Axial Superior": dict(eye=dict(x=0.0, y=0.01, z=1.50)),
-        "Vista Coronal Frontal": dict(eye=dict(x=0.0, y=1.45, z=0.10)),
+        "3/4 Antero-Lateral": dict(eye=dict(x=-1.02, y=0.92, z=0.42)),
+        "Vista Sagital Izquierda": dict(eye=dict(x=-1.42, y=0.0, z=0.08)),
+        "Vista Axial Superior": dict(eye=dict(x=0.0, y=0.01, z=1.48)),
+        "Vista Coronal Frontal": dict(eye=dict(x=0.0, y=1.42, z=0.10)),
     }
     cam = cameras.get(view_preset, cameras["3/4 Antero-Lateral"])
 
@@ -1095,140 +1240,307 @@ def build_3d_brain_figure(
             xaxis=dict(visible=False, range=[-75, 75]),
             yaxis=dict(visible=False, range=[-105, 85]),
             zaxis=dict(visible=False, range=[-65, 80]),
-            bgcolor="#0B1120",
+            bgcolor="#090D16",
             camera=cam,
             aspectmode="data",
         ),
-        paper_bgcolor="#0B1120",
-        plot_bgcolor="#0B1120",
+        paper_bgcolor="#090D16",
+        plot_bgcolor="#090D16",
         margin=dict(l=0, r=0, t=5, b=5),
-        height=540,
+        height=490,
         showlegend=False,
     )
     return fig
 
 
-def build_orthogonal_slice_figure(z_scores: dict, plane: str = "Axial (Z = -10 mm — Límbico/sgACC)") -> go.Figure:
-    res = 150
-    annotations = []
+def build_split_mri_comparison(
+    baseline_z: dict,
+    current_z: dict,
+    weeks: int,
+    plane: str = "Axial (Z = -10 mm — Límbico/sgACC)",
+) -> go.Figure:
+    from plotly.subplots import make_subplots
 
+    res = 130
     if "Axial" in plane:
-        a = np.linspace(-78, 78, res)
-        b = np.linspace(-108, 88, res)
+        a = np.linspace(-76, 76, res)
+        b = np.linspace(-106, 86, res)
         X, Y = np.meshgrid(a, b)
         Z = np.full_like(X, -10.0)
-        xlabel, ylabel = "Hemisferio Izq. (-)  <--->  Hemisferio Der. (+) [mm]", "Posterior (-)  <--->  Anterior (+) [mm]"
-        x_range, y_range = [-82, 82], [-112, 92]
         brain_mask = ((X / 66.0) ** 2 + ((Y + 10.0) / 88.0) ** 2) <= 1.0
         fissure = (np.abs(X) < 2.2) & ((Y > 25) | (Y < -35))
         brain_mask = brain_mask & (~fissure)
         H1, H2 = X, Y
-        annotations = [
-            dict(x=0, y=28, text="sgACC (BA25)", showarrow=False, font=dict(color="#F8FAFC", size=10)),
-            dict(x=-24, y=-4, text="Amígdala", showarrow=False, font=dict(color="#F8FAFC", size=10)),
-            dict(x=30, y=-24, text="Hipocampo", showarrow=False, font=dict(color="#F8FAFC", size=10)),
-            dict(x=-16, y=12, text="NAcc", showarrow=False, font=dict(color="#F8FAFC", size=10)),
+        x_range, y_range = [-80, 80], [-110, 90]
+        labels = [
+            (0, 26, "sgACC"),
+            (-23, -4, "Amíg."),
+            (29, -22, "Hipoc."),
+            (-14, 11, "NAcc"),
         ]
     elif "Sagital" in plane:
-        a = np.linspace(-108, 88, res)
-        b = np.linspace(-68, 82, res)
+        a = np.linspace(-106, 86, res)
+        b = np.linspace(-66, 80, res)
         Y, Z = np.meshgrid(a, b)
         X = np.full_like(Y, -24.0)
-        xlabel, ylabel = "Posterior (-)  <--->  Anterior (+) [mm]", "Inferior (-)  <--->  Superior (+) [mm]"
-        x_range, y_range = [-112, 92], [-72, 86]
         brain_mask = (((Y + 10.0) / 88.0) ** 2 + ((Z - 8.0) / 65.0) ** 2) <= 1.0
         H1, H2 = Y, Z
-        annotations = [
-            dict(x=34, y=32, text="dlPFC Izq.", showarrow=False, font=dict(color="#F8FAFC", size=10)),
-            dict(x=-4, y=-20, text="Amígdala", showarrow=False, font=dict(color="#F8FAFC", size=10)),
-            dict(x=-28, y=-14, text="Hipocampo", showarrow=False, font=dict(color="#F8FAFC", size=10)),
+        x_range, y_range = [-110, 90], [-70, 84]
+        labels = [
+            (34, 30, "dlPFC"),
+            (-4, -18, "Amíg."),
+            (-26, -14, "Hipoc."),
         ]
     else:
-        a = np.linspace(-78, 78, res)
-        b = np.linspace(-68, 82, res)
+        a = np.linspace(-76, 76, res)
+        b = np.linspace(-66, 80, res)
         X, Z = np.meshgrid(a, b)
         Y = np.full_like(X, 24.0)
-        xlabel, ylabel = "Hemisferio Izq. (-)  <--->  Hemisferio Der. (+) [mm]", "Inferior (-)  <--->  Superior (+) [mm]"
-        x_range, y_range = [-82, 82], [-72, 86]
         brain_mask = ((X / 64.0) ** 2 + ((Z - 10.0) / 64.0) ** 2) <= 1.0
         fissure = (np.abs(X) < 2.0) & (Z > 15)
         brain_mask = brain_mask & (~fissure)
         H1, H2 = X, Z
-        annotations = [
-            dict(x=-42, y=32, text="dlPFC Izq.", showarrow=False, font=dict(color="#F8FAFC", size=10)),
-            dict(x=42, y=32, text="dlPFC Der.", showarrow=False, font=dict(color="#F8FAFC", size=10)),
-            dict(x=0, y=-12, text="sgACC", showarrow=False, font=dict(color="#F8FAFC", size=10)),
-            dict(x=0, y=36, text="dACC", showarrow=False, font=dict(color="#F8FAFC", size=10)),
+        x_range, y_range = [-80, 80], [-70, 84]
+        labels = [
+            (-42, 30, "dlPFC L"),
+            (42, 30, "dlPFC R"),
+            (0, -10, "sgACC"),
+            (0, 36, "dACC"),
         ]
 
     radial = np.sqrt((X / 68.0) ** 2 + ((Y + 10.0) / 88.0) ** 2 + ((Z - 8.0) / 66.0) ** 2)
-    t1_anatomy = np.where(brain_mask, 0.35 + 0.45 * np.exp(-((radial - 0.65) / 0.28) ** 2), np.nan)
-    ventricles = ((np.abs(X) < 12) & (np.abs(X) > 2) & (Y > -25) & (Y < 20) & (Z > 2) & (Z < 22))
-    t1_anatomy = np.where(ventricles & brain_mask, 0.12, t1_anatomy)
+    cortex_ribbon = np.where((radial > 0.82) & (radial <= 1.0), 0.55, 0.78)
+    t1_anatomy = np.where(brain_mask, cortex_ribbon - 0.15 * np.sin(0.28 * X) * np.cos(0.28 * Y), np.nan)
+    ventricles = ((np.abs(X) < 12) & (np.abs(X) > 2) & (Y > -24) & (Y < 18) & (Z > 2) & (Z < 22))
+    t1_anatomy = np.where(ventricles & brain_mask, 0.10, t1_anatomy)
 
-    stat_map = _compute_surface_activation(X, Y, Z, z_scores)
-    stat_masked = np.where(brain_mask & (np.abs(stat_map) > 0.20), stat_map, np.nan)
+    fig = make_subplots(
+        rows=1,
+        cols=2,
+        subplot_titles=("Basal Sin Tratamiento (Sem 0)", f"Con Tratamiento (Semana {weeks})"),
+        horizontal_spacing=0.06,
+    )
+
+    f_scale = [
+        [0.00, "#0284C7"],
+        [0.25, "#38BDF8"],
+        [0.50, "rgba(100,116,139,0.0)"],
+        [0.75, "#F59E0B"],
+        [1.00, "#EF4444"],
+    ]
+
+    for col_idx, z_dict in enumerate([baseline_z, current_z], start=1):
+        stat_map = _compute_focal_activation(X, Y, Z, z_dict, sigma=13.5)
+        stat_masked = np.where(brain_mask & (np.abs(stat_map) > 0.35), stat_map, np.nan)
+
+        fig.add_trace(
+            go.Heatmap(
+                x=H1[0, :],
+                y=H2[:, 0],
+                z=t1_anatomy,
+                colorscale=[[0, "#090D16"], [0.5, "#334155"], [1, "#94A3B8"]],
+                showscale=False,
+                hoverinfo="skip",
+            ),
+            row=1,
+            col=col_idx,
+        )
+        fig.add_trace(
+            go.Heatmap(
+                x=H1[0, :],
+                y=H2[:, 0],
+                z=stat_masked,
+                colorscale=f_scale,
+                zmin=-2.2,
+                zmax=2.2,
+                opacity=0.88,
+                showscale=(col_idx == 2),
+                colorbar=dict(
+                    title=dict(text="Z-score", font=dict(color="#E2E8F0", size=10)),
+                    tickfont=dict(color="#CBD5E1", size=9),
+                    len=0.78,
+                    thickness=10,
+                    x=1.01,
+                ),
+                hovertemplate="Coord: (%{x:.0f}, %{y:.0f}) mm<br>Z-score: <b>%{z:+.2f}</b><extra></extra>",
+            ),
+            row=1,
+            col=col_idx,
+        )
+        for lx, ly, ltxt in labels:
+            fig.add_annotation(
+                x=lx,
+                y=ly,
+                text=ltxt,
+                showarrow=False,
+                font=dict(color="#FFFFFF", size=9.5, family="Arial"),
+                bgcolor="rgba(9,13,22,0.55)",
+                row=1,
+                col=col_idx,
+            )
+
+    fig.update_xaxes(range=x_range, showgrid=False, zeroline=False, showticklabels=False)
+    fig.update_yaxes(range=y_range, showgrid=False, zeroline=False, showticklabels=False, scaleanchor="x", scaleratio=1)
+    fig.update_layout(
+        paper_bgcolor="#090D16",
+        plot_bgcolor="#090D16",
+        font=dict(color="#F1F5F9", size=12),
+        margin=dict(l=10, r=35, t=42, b=15),
+        height=340,
+    )
+    return fig
+
+
+def build_regional_dumbbell_chart(baseline_z: dict, current_z: dict, weeks: int, interv_short: str) -> go.Figure:
+    ordered_ids = [
+        "dlPFC_L", "dlPFC_R", "dACC", "NAcc_L", "NAcc_R",
+        "Hippocampus_L", "Hippocampus_R", "Insula_L", "PCC", "Amygdala_R", "Amygdala_L", "sgACC"
+    ]
+    labels = [MNI_NODES[nid]["short"] for nid in ordered_ids]
+    z0_vals = [baseline_z[nid] for nid in ordered_ids]
+    zt_vals = [current_z[nid] for nid in ordered_ids]
 
     fig = go.Figure()
+
+    fig.add_vrect(
+        x0=-0.50,
+        x1=0.50,
+        fillcolor="rgba(16, 185, 129, 0.14)",
+        line_width=1,
+        line_dash="dot",
+        line_color="#10B981",
+        annotation_text="Rango Eutímico (-0.5 a +0.5)",
+        annotation_position="top",
+        annotation_font=dict(color="#10B981", size=10),
+    )
+
+    for lbl, v0, vt in zip(labels, z0_vals, zt_vals):
+        fig.add_trace(
+            go.Scatter(
+                x=[v0, vt],
+                y=[lbl, lbl],
+                mode="lines",
+                line=dict(color="#64748B", width=2.5),
+                showlegend=False,
+                hoverinfo="skip",
+            )
+        )
+
     fig.add_trace(
-        go.Heatmap(
-            x=H1[0, :],
-            y=H2[:, 0],
-            z=t1_anatomy,
-            colorscale=[[0, "#0F172A"], [0.5, "#334155"], [1, "#94A3B8"]],
-            showscale=False,
-            hoverinfo="skip",
+        go.Scatter(
+            x=z0_vals,
+            y=labels,
+            mode="markers",
+            name="Basal (Semana 0)",
+            marker=dict(color="#F59E0B", size=10, line=dict(color="#FFFFFF", width=1)),
+            hovertemplate="<b>%{y}</b><br>Basal (Sem 0): <b>%{x:+.2f} Z</b><extra></extra>",
         )
     )
+
     fig.add_trace(
-        go.Heatmap(
-            x=H1[0, :],
-            y=H2[:, 0],
-            z=stat_masked,
-            colorscale=[
-                [0.0, "#0284C7"],
-                [0.25, "#38BDF8"],
-                [0.5, "rgba(100,116,139,0.0)"],
-                [0.75, "#F59E0B"],
-                [1.0, "#EF4444"],
-            ],
-            zmin=-2.2,
-            zmax=2.2,
-            opacity=0.84,
-            colorbar=dict(
-                title=dict(text="Z-score", font=dict(color="#E2E8F0", size=11)),
-                tickfont=dict(color="#CBD5E1", size=10),
-                len=0.78,
-                thickness=12,
-            ),
-            hovertemplate="Coordenada: (%{x:.0f}, %{y:.0f}) mm<br>Activación Z: <b>%{z:+.2f}</b><extra></extra>",
+        go.Scatter(
+            x=zt_vals,
+            y=labels,
+            mode="markers",
+            name=f"Semana {weeks} ({interv_short})",
+            marker=dict(color="#10B981", size=11, symbol="diamond", line=dict(color="#FFFFFF", width=1)),
+            hovertemplate=f"<b>%{{y}}</b><br>Semana {weeks}: <b>%{{x:+.2f}} Z</b><extra></extra>",
         )
     )
 
     fig.update_layout(
-        title=dict(text=f"Corte Anatómico T1 + fMRI — {plane}", font=dict(color="#F1F5F9", size=13)),
-        xaxis=dict(title=xlabel, range=x_range, color="#94A3B8", showgrid=False, zeroline=True, zerolinecolor="#334155"),
-        yaxis=dict(
-            title=ylabel,
-            range=y_range,
-            color="#94A3B8",
-            showgrid=False,
+        title=dict(text=f"Desplazamiento Objetivo por Región Cerebral (Z-score: Basal vs. Semana {weeks})", font=dict(size=13)),
+        xaxis=dict(
+            title="Desviación estándar respecto a controles sanos (Z-score)",
+            range=[-2.5, 2.6],
             zeroline=True,
-            zerolinecolor="#334155",
-            scaleanchor="x",
-            scaleratio=1,
+            zerolinecolor="#475569",
+            gridcolor="#1E293B",
         ),
-        annotations=annotations,
-        paper_bgcolor="#0B1120",
-        plot_bgcolor="#0B1120",
-        margin=dict(l=55, r=20, t=42, b=48),
+        yaxis=dict(gridcolor="#1E293B"),
+        paper_bgcolor="#090D16",
+        plot_bgcolor="#111827",
+        font=dict(color="#E2E8F0"),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+        margin=dict(l=95, r=20, t=55, b=45),
         height=390,
     )
     return fig
 
 
+def build_synaptic_cascade_figure(intervention_key: str, weeks: int) -> go.Figure:
+    interv = INTERVENTIONS[intervention_key]
+    stype = interv["synapse_type"]
+
+    if weeks == 0:
+        stages = [
+            "1. Hendidura Sináptica\n(Recaptación excesiva / déficit monoaminérgico)",
+            "2. Receptores Postsinápticos\n(Baja estimulación de cascada Gs / AMPc)",
+            "3. Núcleo Neuronal\n(Represión transcripcional de CREB)",
+            "4. Síntesis de BDNF\n(Déficit neurotrófico y retracción de espinas)",
+        ]
+        scores = [25, 22, 20, 18]
+        colors = ["#EF4444", "#EF4444", "#F59E0B", "#EF4444"]
+        subtitle = "Estado Basal Sin Tratamiento: predominio de recaptación y caída de señalización neurotrófica."
+    elif weeks == 2 and interv["onset_speed"] == "standard":
+        stages = [
+            f"1. Diana Molecular ({stype})\n(Ocupación aguda >80% en hendidura)",
+            "2. Autorreceptores 5-HT1A\n(Aún activos: frenan descarga neuronal)",
+            "3. Señalización AMPc -> CREB\n(Activación intracelular inicial en curso)",
+            "4. Sinaptogénesis BDNF\n(Aún incipiente: explica el retardo clínico)",
+        ]
+        scores = [88, 35, 30, 24]
+        colors = ["#38BDF8", "#F59E0B", "#F59E0B", "#64748B"]
+        subtitle = "Semana 2 (Fase de Adaptación Receptora): ocupación inmediata, pero neuroplasticidad retardada."
+    elif weeks == 2 and interv["onset_speed"] == "ultra_fast":
+        stages = [
+            "1. Antagonismo NMDA GABAérgico\n(Desinhibición de interneuronas corticales)",
+            "2. Ráfaga Glutamatérgica AMPA\n(Despolarización y entrada de Ca2+ L-VDCC)",
+            "3. Liberación Rápida de BDNF\n(Activación directa de vía TrkB / mTORC1)",
+            "4. Sinaptogénesis Dendrítica\n(Nuevas espinas sinápticas en 24-72 horas)",
+        ]
+        scores = [95, 90, 84, 76]
+        colors = ["#38BDF8", "#38BDF8", "#10B981", "#10B981"]
+        subtitle = "Semana 2 (Vía Glutamatérgica Rápida): sinaptogénesis acelerada independiente de monoaminas."
+    else:
+        stages = [
+            f"1. Diana Molecular ({stype})\n(Modulación sostenida de neurotransmisión)",
+            "2. Adaptación Receptora\n(Autorreceptores desensibilizados / acoplamiento)",
+            "3. Cascada Intracelular\n(AMPc -> PKA -> CREB / GSK-3beta / mTOR)",
+            "4. Neuroplasticidad Consolidada\n(BDNF -> TrkB y remodelación sináptica)",
+        ]
+        val_main = 94 if weeks >= 12 else 78
+        scores = [96, val_main, val_main - 4, val_main - 6]
+        colors = ["#38BDF8", "#10B981", "#10B981", "#10B981"]
+        subtitle = f"Semana {weeks}: traducción de la acción molecular en remodelación estructural de redes."
+
+    fig = go.Figure(
+        go.Bar(
+            x=scores,
+            y=stages[::-1],
+            orientation="h",
+            marker=dict(color=colors[::-1], line=dict(color="#E2E8F0", width=1)),
+            text=[f"{s}%" for s in scores[::-1]],
+            textposition="inside",
+            textfont=dict(color="#FFFFFF", size=12, family="Arial"),
+            hovertemplate="<b>%{y}</b><br>Activación de etapa: <b>%{x}%</b><extra></extra>",
+        )
+    )
+    fig.update_layout(
+        title=dict(text=f"Puente Sináptico: De la Molécula al Circuito — {subtitle}", font=dict(size=12.5)),
+        xaxis=dict(title="Grado de activación de la cascada (%)", range=[0, 108], gridcolor="#1E293B"),
+        yaxis=dict(gridcolor="#1E293B"),
+        paper_bgcolor="#090D16",
+        plot_bgcolor="#111827",
+        font=dict(color="#E2E8F0"),
+        margin=dict(l=265, r=20, t=48, b=40),
+        height=275,
+    )
+    return fig
+
+
 # ==============================================================================
-# 6. EXPORTACIÓN DE INFORME CIENTÍFICO (PDF) Y LOCUCIÓN CLÍNICA
+# 7. GENERACIÓN DE INFORME CIENTÍFICO ÚNICO (PDF) Y LOCUCIÓN NATURAL
 # ==============================================================================
 def _clean_latin1(text: str) -> str:
     replacements = {
@@ -1255,7 +1567,7 @@ def _clean_latin1(text: str) -> str:
 
 class CongressReportPDF(FPDF):
     def header(self):
-        self.set_fill_color(11, 17, 32)
+        self.set_fill_color(9, 13, 22)
         self.rect(0, 0, 210, 24, "F")
         self.set_font("Helvetica", "B", 11)
         self.set_text_color(56, 189, 248)
@@ -1277,7 +1589,7 @@ class CongressReportPDF(FPDF):
             0,
             6,
             _clean_latin1(
-                f"Material academico y docente. No reemplaza la evaluacion medica individual. | Pagina {self.page_no()}"
+                f"Documento academico y docente. No reemplaza la evaluacion medica individual. | Pagina {self.page_no()}"
             ),
             0,
             0,
@@ -1317,7 +1629,7 @@ def generate_clinical_report_pdf(
     pdf.set_font("Helvetica", "", 9)
     pdf.set_text_color(71, 85, 105)
     fecha_str = datetime.now().strftime("%d/%m/%Y %H:%M")
-    pdf.cell(0, 5, _clean_latin1(f"Fecha de emision: {fecha_str} | Clasificacion diagnostica: {pheno['code']}"), 0, 1)
+    pdf.cell(0, 5, _clean_latin1(f"Fecha de emision: {fecha_str} | Clasificacion: {pheno['code']}"), 0, 1)
     pdf.ln(3)
 
     pdf.set_fill_color(241, 245, 249)
@@ -1332,7 +1644,7 @@ def generate_clinical_report_pdf(
     pdf.set_x(17)
     pdf.set_font("Helvetica", "", 9)
     pdf.set_text_color(51, 65, 85)
-    pdf.cell(0, 5, _clean_latin1(f"3. Tiempo de Evolucion Evaluado: Semana {weeks} de tratamiento"), 0, 1)
+    pdf.cell(0, 5, _clean_latin1(f"3. Nivel de Evidencia: {interv['line_badge']} | Semana {weeks}"), 0, 1)
     y_end = pdf.get_y() + 3
     pdf.rect(14, y_start, 182, y_end - y_start, "D")
     pdf.set_y(y_end + 4)
@@ -1347,41 +1659,41 @@ def generate_clinical_report_pdf(
     pdf.multi_cell(0, 5, _clean_latin1(pheno["analogy"]))
     pdf.ln(3)
 
-    _section_title(pdf, "2. Farmacodinamia Molecular (Stahl) y Manejo Clinico (Jufe)")
+    _section_title(pdf, "2. Farmacodinamia Molecular (Stahl), Manejo Clinico (Jufe) y Seguridad")
     pdf.set_font("Helvetica", "B", 9.5)
     pdf.set_text_color(15, 23, 42)
-    pdf.multi_cell(0, 5, _clean_latin1(f"Dianas receptoras principales: {interv['targets']}"))
+    pdf.multi_cell(0, 5, _clean_latin1(f"Dianas moleculares: {interv['targets']}"))
     pdf.ln(1.5)
     pdf.set_font("Helvetica", "", 9.5)
     pdf.set_text_color(30, 41, 59)
-    pdf.multi_cell(0, 5.2, _clean_latin1(f"Mecanismo intracelular y neuroplasticidad: {interv['stahl_mechanism']}"))
+    pdf.multi_cell(0, 5.2, _clean_latin1(f"Cascada intracelular y neuroplasticidad: {interv['stahl_mechanism']}"))
     pdf.ln(1.5)
-    pdf.multi_cell(0, 5.2, _clean_latin1(f"Criterios practicos de indicacion y seguridad: {interv['jufe_clinical']}"))
+    pdf.multi_cell(0, 5.2, _clean_latin1(f"Criterios clinicos de indicacion: {interv['jufe_clinical']}"))
     pdf.ln(1.5)
-    pdf.multi_cell(0, 5.2, _clean_latin1(f"Efectos adversos frecuentes y vigilancia: {interv['adverse_profile']}"))
+    pdf.multi_cell(0, 5.2, _clean_latin1(f"Efectos adversos y seguridad CYP450: {interv['adverse_profile']} {interv['safety_cyp']}"))
     pdf.ln(3)
 
-    _section_title(pdf, "3. Biomarcadores Neurobiologicos e Impacto en la Vida del Paciente")
+    _section_title(pdf, "3. Biomarcadores Neurobiologicos e Impacto Integral en el Paciente")
     biomarkers_explained = [
         (
-            "Severidad Clinica (Escala MADRS)",
-            f"{baseline_state['madrs']} -> {sim_state['madrs']} / 60 pts",
-            "Mide la intensidad global de sintomas depresivos (tristeza, anhedonia, insomnio, concentracion). Valores <= 10 indican remision clinica.",
+            "Severidad Clinica (Escala MADRS, 0 a 60 pts)",
+            f"{baseline_state['madrs']} -> {sim_state['madrs']} pts",
+            "Evalua tristeza, anhedonia, sueno y concentracion. <=10: remision; 11-19: leve; 20-34: moderada; >=35: grave.",
         ),
         (
-            "Factor Neurotrofico BDNF / TrkB",
+            "Factor Neurotrofico BDNF / TrkB (100% = eutimia)",
             f"{baseline_state['bdnf_pct']}% -> {sim_state['bdnf_pct']}%",
-            "Proteina clave para la reparacion sinaptica y supervivencia neuronal. Su aumento traduce activacion de neuroplasticidad (100% = eutimia).",
+            "Proteina esencial para la formacion de espinas dendriticas y reparacion sinaptica.",
         ),
         (
-            "Eje del Estres (Cortisol / HHA)",
+            "Actividad del Eje del Estres (Cortisol HHA, 1.00x = normal)",
             f"{baseline_state['cortisol_index']}x -> {sim_state['cortisol_index']}x",
-            "Refleja la hiperactividad del eje Hipotalamo-Hipofisis-Adrenal. Su normalizacion hacia 1.0x detiene la neurotoxicidad sobre el hipocampo.",
+            "Mide la hipercortisolemia cronica que dana el trofismo hipocampal.",
         ),
         (
-            "Volumen Hipocampal Relativo",
+            "Volumen Hipocampal Relativo (Consorcio ENIGMA-MDD)",
             f"{baseline_state['hippocampal_vol_pct']}% -> {sim_state['hippocampal_vol_pct']}%",
-            "Representa el trofismo estructural del hipocampo (Consorcio ENIGMA-MDD). Su recuperacion exige sostener el tratamiento en el tiempo.",
+            "Porcentaje respecto al volumen esperado en controles sanos. Su recuperacion requiere tratamiento sostenido.",
         ),
     ]
     for title_b, val_b, desc_b in biomarkers_explained:
@@ -1394,14 +1706,11 @@ def generate_clinical_report_pdf(
         pdf.ln(1)
 
     pdf.ln(2)
-    pdf.set_font("Helvetica", "B", 9.5)
-    pdf.set_text_color(15, 23, 42)
-    pdf.cell(0, 5.5, _clean_latin1("Recuperacion Funcional por Esferas (0% = deterioro maximo | 100% = funcionamiento pleno):"), 0, 1)
     spheres = [
-        f"Esfera Cognitiva (atencion, memoria, toma de decisiones): {baseline_state['cognition']}% -> {sim_state['cognition']}%",
-        f"Esfera Afectiva y Motivacional (animo, energia, capacidad de disfrute): {baseline_state['affective']}% -> {sim_state['affective']}%",
-        f"Esfera Somatica y Cronobiologica (sueno reparador, fatiga fisica, dolor): {baseline_state['somatic_sleep']}% -> {sim_state['somatic_sleep']}%",
-        f"Esfera Vincular y Socio-ocupacional (relaciones interpersonales y trabajo): {baseline_state['social_work']}% -> {sim_state['social_work']}%",
+        f"Esfera Cognitiva (atencion, memoria, funciones ejecutivas): {baseline_state['cognition']}% -> {sim_state['cognition']}%",
+        f"Esfera Afectiva y Motivacional (animo, energia, disfrute anticipatorio): {baseline_state['affective']}% -> {sim_state['affective']}%",
+        f"Esfera Somatica y Cronobiologica (sueno profundo, fatiga, inflamacion): {baseline_state['somatic_sleep']}% -> {sim_state['somatic_sleep']}%",
+        f"Esfera Vincular y Socio-ocupacional (relaciones y desempeno laboral): {baseline_state['social_work']}% -> {sim_state['social_work']}%",
     ]
     pdf.set_font("Helvetica", "", 9)
     pdf.set_text_color(30, 41, 59)
@@ -1409,7 +1718,7 @@ def generate_clinical_report_pdf(
         pdf.cell(0, 5, _clean_latin1(f"  - {sp}"), 0, 1)
     pdf.ln(3)
 
-    _section_title(pdf, "4. Evolucion por Estructura Cerebral y Correlato Clinico")
+    _section_title(pdf, "4. Evolucion por Estructura Cerebral (Z-score respecto a controles sanos)")
     for nid, info in MNI_NODES.items():
         z0 = baseline_state["z_scores"][nid]
         zt = sim_state["z_scores"][nid]
@@ -1461,36 +1770,34 @@ def build_clinical_narration_script(phenotype_key: str, intervention_key: str, w
 
     if weeks == 0:
         return (
-            f"En el estado basal sin tratamiento del {pheno['label']}, observamos una clara desconexión entre el control "
-            f"racional y la alarma emocional. La amígdala y la corteza cingulada subgenual están hiperactivas en rojo, "
-            f"sosteniendo la tristeza y la rumiación, mientras que la corteza prefrontal dorsolateral y el núcleo accumbens "
-            f"están apagados en azul, explicando la falta de concentración y de energía motivacional."
+            f"En el estado basal sin tratamiento del {pheno['label']}, observamos una asimetría funcional clara: "
+            f"la amígdala y la corteza cingulada subgenual presentan hiperactividad relativa sosteniendo el dolor psíquico "
+            f"y la rumiación, mientras que la corteza prefrontal dorsolateral y el núcleo accumbens muestran "
+            f"hipoactividad relativa, explicando la dificultad ejecutiva y la falta de energía motivacional."
         )
     elif weeks == 2:
         if interv["onset_speed"] == "ultra_fast":
             return (
-                f"En la segunda semana con {interv['short_name']}, a diferencia de los antidepresivos clásicos, ya vemos "
-                f"un cambio estructural rápido: el bloqueo NMDA desinhibe glutamato y activa la vía BDNF y mTOR, "
-                f"reduciendo la hiperactividad de la corteza subgenual a {z['sgACC']:+.2f} y reactivando la corteza prefrontal."
+                f"En la segunda semana con {interv['short_name']}, el bloqueo NMDA desinhibe glutamato y activa "
+                f"receptores AMPA y vía mTOR, logrando una reducción temprana de la actividad subgenual a {z['sgACC']:+.2f} "
+                f"y reactivando la corteza prefrontal."
             )
         return (
-            f"Al cumplirse la segunda semana con {interv['short_name']}, el fármaco ya ocupa sus receptores, pero los "
-            f"cambios visibles en la imagen son aún iniciales. Esto ocurre porque los autorreceptores somatodendríticos "
-            f"5-HT1A todavía se están desensibilizando antes de liberar la cascada de neuroplasticidad mediada por BDNF."
+            f"En la segunda semana con {interv['short_name']}, ya existe ocupación de la diana molecular en la hendidura "
+            f"sináptica, pero los cambios en la resonancia son todavía incipientes porque los autorreceptores "
+            f"somatodendríticos 5-HT1A aún están desensibilizándose antes de activar la síntesis de BDNF."
         )
     elif weeks in [6, 12]:
         return (
-            f"En la semana {weeks} bajo {interv['short_name']}, la neuroplasticidad alcanza un impacto funcional claro. "
-            f"{interv['primary_focus']} En el mapa cerebral, la corteza prefrontal dorsolateral se normaliza a "
-            f"{z['dlPFC_L']:+.2f}, la corteza subgenual desciende a {z['sgACC']:+.2f} y la puntuación MADRS baja a "
-            f"{sim_state['madrs']} puntos, reflejando una recuperación clínica tangible."
+            f"En la semana {weeks} con {interv['short_name']}, la neuroplasticidad alcanza un correlato funcional objetivo. "
+            f"{interv['primary_focus']} La corteza prefrontal se desplaza a {z['dlPFC_L']:+.2f}, la corteza subgenual "
+            f"desciende a {z['sgACC']:+.2f} y la escala MADRS baja a {sim_state['madrs']} puntos."
         )
     else:
         return (
-            f"Al llegar a las 52 semanas de mantenimiento con {interv['short_name']}, consolidamos la neuroprotección a "
-            f"largo plazo. Se normaliza el eje del cortisol a {sim_state['cortisol_index']}, se favorece la recuperación "
-            f"del volumen hipocampal al {sim_state['hippocampal_vol_pct']} por ciento y se previene el fenómeno de kindling "
-            f"o sensibilización frente a nuevas recaídas."
+            f"Al alcanzar las 52 semanas de mantenimiento con {interv['short_name']}, se consolida la neuroprotección "
+            f"a largo plazo: el eje del cortisol se estabiliza en {sim_state['cortisol_index']}, el volumen hipocampal "
+            f"se recupera hacia el {sim_state['hippocampal_vol_pct']} por ciento y se interrumpe la progresión recurrente."
         )
 
 
@@ -1507,7 +1814,7 @@ def generate_speech_audio_bytes(script_text: str) -> bytes | None:
 
 
 # ==============================================================================
-# 7. INTERFAZ PRINCIPAL STREAMLIT (CONGRESO MÉDICO)
+# 8. INTERFAZ PRINCIPAL STREAMLIT (NIVEL CLASE MAGISTRAL DE CONGRESO)
 # ==============================================================================
 st.set_page_config(
     page_title="NeuroSimulador TDM Recurrente y Distimia | Dr. Franco N. Ponce Labella",
@@ -1519,35 +1826,37 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-    .stApp { background-color: #0B1120; color: #F1F5F9; }
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    html, body, [class*="css"] { font-family: 'Inter', sans-serif; }
+    .stApp { background-color: #090D16; color: #F1F5F9; }
     .congress-header {
-        background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
-        border: 1px solid #334155;
+        background: linear-gradient(135deg, #0F172A 0%, #172033 100%);
+        border: 1px solid #263248;
         border-left: 5px solid #38BDF8;
         border-radius: 12px;
-        padding: 1.35rem 1.6rem;
+        padding: 1.35rem 1.65rem;
         margin-bottom: 1.25rem;
     }
-    .congress-title { font-size: 1.6rem; font-weight: 700; color: #F8FAFC; margin: 0 0 0.35rem 0; line-height: 1.25; }
-    .congress-subtitle { font-size: 0.96rem; color: #CBD5E1; margin: 0; line-height: 1.45; }
+    .congress-title { font-size: 1.55rem; font-weight: 700; color: #F8FAFC; margin: 0 0 0.35rem 0; line-height: 1.25; }
+    .congress-subtitle { font-size: 0.94rem; color: #CBD5E1; margin: 0; line-height: 1.45; }
     .author-badge {
         display: inline-block;
-        background-color: rgba(56, 189, 248, 0.15);
+        background-color: rgba(56, 189, 248, 0.14);
         color: #38BDF8;
         border: 1px solid rgba(56, 189, 248, 0.4);
         border-radius: 6px;
         padding: 0.3rem 0.75rem;
-        font-size: 0.85rem;
+        font-size: 0.84rem;
         font-weight: 600;
         margin-top: 0.7rem;
     }
     .clinical-card {
         background-color: #111827;
-        border: 1px solid #1F2937;
+        border: 1px solid #1E293B;
         border-radius: 10px;
         padding: 1.15rem 1.3rem;
         margin-bottom: 0.95rem;
-        line-height: 1.55;
+        line-height: 1.58;
     }
     .visual-guide-box {
         background-color: rgba(56, 189, 248, 0.08);
@@ -1557,31 +1866,41 @@ st.markdown(
         color: #E0F2FE;
         font-size: 0.92rem;
         margin-top: 0.75rem;
-        line-height: 1.5;
+        line-height: 1.52;
     }
     .analogy-box {
-        background-color: rgba(245, 158, 11, 0.09);
+        background-color: rgba(245, 158, 11, 0.08);
         border-left: 4px solid #F59E0B;
         border-radius: 6px;
         padding: 0.85rem 1rem;
         color: #FDE68A;
         font-size: 0.92rem;
         margin-top: 0.75rem;
+        line-height: 1.52;
+    }
+    .safety-box {
+        background-color: rgba(239, 68, 68, 0.08);
+        border-left: 4px solid #EF4444;
+        border-radius: 6px;
+        padding: 0.85rem 1rem;
+        color: #FECACA;
+        font-size: 0.9rem;
+        margin-top: 0.75rem;
         line-height: 1.5;
     }
     .legal-disclaimer {
-        background-color: rgba(239, 68, 68, 0.08);
+        background-color: rgba(239, 68, 68, 0.07);
         border: 1px solid rgba(239, 68, 68, 0.35);
         border-radius: 8px;
         padding: 0.95rem 1.1rem;
         color: #FECACA;
-        font-size: 0.84rem;
+        font-size: 0.83rem;
         margin-top: 1.6rem;
         line-height: 1.5;
     }
     div[data-testid="stMetric"] {
         background-color: #111827;
-        border: 1px solid #1F2937;
+        border: 1px solid #1E293B;
         border-radius: 10px;
         padding: 0.85rem 1rem;
     }
@@ -1589,23 +1908,23 @@ st.markdown(
         width: 100%;
         border-collapse: collapse;
         margin-top: 0.5rem;
-        margin-bottom: 1rem;
-        font-size: 0.9rem;
+        margin-bottom: 1.1rem;
+        font-size: 0.89rem;
     }
     .pedagogic-table th {
         background-color: #1E293B;
         color: #38BDF8;
         text-align: left;
-        padding: 0.7rem 0.85rem;
+        padding: 0.72rem 0.85rem;
         border: 1px solid #334155;
     }
     .pedagogic-table td {
         background-color: #111827;
         color: #E2E8F0;
-        padding: 0.7rem 0.85rem;
-        border: 1px solid #1F2937;
+        padding: 0.72rem 0.85rem;
+        border: 1px solid #1E293B;
         vertical-align: top;
-        line-height: 1.45;
+        line-height: 1.48;
     }
     </style>
     """,
@@ -1617,8 +1936,8 @@ st.markdown(
     <div class="congress-header">
         <div class="congress-title">Gemelo Digital Neurobiológico y Psicofarmacológico: TDM Recurrente y Distimia</div>
         <div class="congress-subtitle">
-            Plataforma interactiva de neuroimagen funcional (MNI152), farmacodinamia molecular (Stahl),
-            criterios terapéuticos clínicos (Jufe / CANMAT) e impacto biopsicosocial integral.
+            Simulador interactivo de neuroimagen funcional (MNI152), cascada sináptica (Stahl), algoritmos escalonados
+            de 1ª, 2ª y 3ª línea (CANMAT / Jufe), seguridad clínica e impacto integral en el paciente.
         </div>
         <div class="author-badge">Dr. Franco Nicolás Ponce Labella — Médico Residente de Psiquiatría</div>
     </div>
@@ -1636,13 +1955,13 @@ with st.sidebar:
     )
 
     intervention_key = st.selectbox(
-        "2. Estrategia Terapéutica",
+        "2. Estrategia Terapéutica (1ª a 3ª Línea)",
         options=list(INTERVENTIONS.keys()),
         format_func=lambda k: INTERVENTIONS[k]["name"],
     )
 
     weeks = st.select_slider(
-        "3. Tiempo de Tratamiento",
+        "3. Horizonte Temporal de Tratamiento",
         options=list(TIMEPOINTS.keys()),
         value=6,
         format_func=lambda w: TIMEPOINTS[w]["label"],
@@ -1660,7 +1979,7 @@ with st.sidebar:
         ],
     )
     slice_plane = st.selectbox(
-        "Plano de Corte Resonancia T1+fMRI",
+        "Plano de Resonancia Comparativa",
         options=[
             "Axial (Z = -10 mm — Límbico/sgACC)",
             "Sagital (X = -24 mm — Frontolímbico)",
@@ -1668,12 +1987,12 @@ with st.sidebar:
         ],
     )
     show_tracts = st.checkbox("Mostrar tractos de conectividad", value=True)
-    show_labels = st.checkbox("Mostrar nombres anatómicos clave", value=True)
+    show_labels = st.checkbox("Mostrar etiquetas anatómicas clave", value=True)
 
     st.markdown("---")
     st.caption(
-        "Bibliografía base: Stahl's Essential Psychopharmacology (5ª ed.), "
-        "Jufe Psicofarmacología Práctica (4ª ed.), Consorcio ENIGMA-MDD, STAR*D y Guías CANMAT 2023."
+        "Fuentes núcleo: Stahl's Essential Psychopharmacology (5ª ed.), Jufe Psicofarmacología Práctica (4ª ed.), "
+        "Consorcio ENIGMA-MDD, STAR*D y Guías CANMAT 2023/2024."
     )
 
 sim_state = simulate_brain_state(phenotype_key, intervention_key, weeks)
@@ -1682,6 +2001,7 @@ dyn_explanation = build_dynamic_neuro_explanation(phenotype_key, intervention_ke
 pheno_data = PHENOTYPES[phenotype_key]
 interv_data = INTERVENTIONS[intervention_key]
 
+# Barra superior de biomarcadores con interpretación explícita
 m1, m2, m3, m4 = st.columns(4)
 with m1:
     delta_madrs = round(sim_state["madrs"] - baseline_state["madrs"], 1)
@@ -1691,7 +2011,7 @@ with m1:
         delta=f"{delta_madrs:+.1f} pts vs basal (<=10 remisión)" if weeks > 0 else "Basal sin tratamiento",
         delta_color="inverse",
     )
-    st.caption("Evalúa tristeza, anhedonia, sueño y concentración. Meta clínica: <= 10 puntos.")
+    st.caption("Escala de 0-60 pts: <=10 remisión | 11-19 leve | 20-34 moderada | >=35 grave.")
 with m2:
     delta_bdnf = round(sim_state["bdnf_pct"] - baseline_state["bdnf_pct"], 1)
     st.metric(
@@ -1699,38 +2019,41 @@ with m2:
         value=f"{sim_state['bdnf_pct']}%",
         delta=f"{delta_bdnf:+.1f}% vs basal (100% eutimia)" if weeks > 0 else "Déficit neurotrófico basal",
     )
-    st.caption("Proteína que repara conexiones sinápticas dañadas por el estrés crónico.")
+    st.caption("Factor neurotrófico que impulsa la sinaptogénesis y reparación dendrítica.")
 with m3:
     delta_cort = round(sim_state["cortisol_index"] - baseline_state["cortisol_index"], 2)
     st.metric(
-        label="Estrés Neuroendocrino (Cortisol)",
+        label="Eje del Estrés (Cortisol HHA)",
         value=f"{sim_state['cortisol_index']}x",
         delta=f"{delta_cort:+.2f}x vs basal (1.00x normal)" if weeks > 0 else "Hipercortisolemia activa",
         delta_color="inverse",
     )
-    st.caption("Actividad del eje Hipotálamo-Hipófisis-Adrenal. 1.00x indica normalización.")
+    st.caption("Actividad del eje Hipotálamo-Hipófisis-Adrenal. 1.00x indica equilibrio.")
 with m4:
     delta_hipp = round(sim_state["hippocampal_vol_pct"] - baseline_state["hippocampal_vol_pct"], 1)
     st.metric(
         label="Trofismo Hipocampal (ENIGMA)",
         value=f"{sim_state['hippocampal_vol_pct']}%",
-        delta=f"{delta_hipp:+.1f}% recuperación estructural" if weeks > 0 else "Atrofia por episodios previos",
+        delta=f"{delta_hipp:+.1f}% recuperación estructural" if weeks > 0 else "Reducción por episodios previos",
     )
-    st.caption("Volumen del hipocampo respecto a controles sanos (100%). Requiere meses de sostén.")
+    st.caption("Volumen hipocampal relativo respecto a controles sanos (100%).")
 
 tab1, tab2, tab3, tab4, tab5 = st.tabs([
-    "1. Neuroimagen 3D y Lectura Clínica",
-    "2. Farmacodinamia (Stahl y Jufe)",
-    "3. Neuroprogresión y Calidad de Vida",
-    "4. Ateneo de Casos Clínicos",
+    "1. Neuroimagen 3D y Comparador T1",
+    "2. Algoritmo 1ª-3ª Línea y Sinapsis",
+    "3. Trayectoria 24m, Sueño y Seguridad",
+    "4. Ateneo Clínico y Psicoeducación",
     "5. Descargar Informe Científico (PDF)",
 ])
 
+# ------------------------------------------------------------------------------
+# PESTAÑA 1: CEREBRO 3D + COMPARADOR SPLIT-SCREEN + DUMBBELL PLOT + VOZ NATURAL
+# ------------------------------------------------------------------------------
 with tab1:
-    col_3d, col_ortho = st.columns([1.3, 1.0])
+    col_3d, col_right = st.columns([1.15, 1.15])
 
     with col_3d:
-        st.subheader("Modelo Cortico-Límbico Tridimensional (MNI152)")
+        st.subheader("Modelo Cortico-Límbico 3D (Espacio MNI152)")
         fig_3d = build_3d_brain_figure(
             z_scores=sim_state["z_scores"],
             connectivity=sim_state["connectivity"],
@@ -1740,12 +2063,17 @@ with tab1:
         )
         st.plotly_chart(fig_3d, use_container_width=True)
 
-    with col_ortho:
-        st.subheader("Corte Anatómico T1 + Mapa Funcional fMRI")
-        fig_ortho = build_orthogonal_slice_figure(sim_state["z_scores"], plane=slice_plane)
-        st.plotly_chart(fig_ortho, use_container_width=True)
+    with col_right:
+        st.subheader("Comparador Resonancia T1 + fMRI: Antes vs. Después")
+        fig_split = build_split_mri_comparison(
+            baseline_z=baseline_state["z_scores"],
+            current_z=sim_state["z_scores"],
+            weeks=weeks,
+            plane=slice_plane,
+        )
+        st.plotly_chart(fig_split, use_container_width=True)
 
-        st.markdown("#### Locución Clínica en Vivo (Modo Ateneo / Congreso)")
+        st.markdown("#### Locución Clínica Explicativa (Modo Ateneo / Congreso)")
         narration_text = build_clinical_narration_script(phenotype_key, intervention_key, weeks, sim_state)
         st.info(narration_text)
 
@@ -1773,13 +2101,22 @@ with tab1:
                 height=50,
             )
 
+    fig_dumb = build_regional_dumbbell_chart(
+        baseline_z=baseline_state["z_scores"],
+        current_z=sim_state["z_scores"],
+        weeks=weeks,
+        interv_short=interv_data["short_name"],
+    )
+    st.plotly_chart(fig_dumb, use_container_width=True)
+
     st.markdown(
         """
         <div class="clinical-card">
-            <strong style="color:#38BDF8;">Guía Rápida de Interpretación Visual (¿Qué significan los colores y números?):</strong><br>
-            • <span style="color:#EF4444;font-weight:700;">Rojo / Ámbar (Z positivo, +1.0 a +2.5):</span> <strong>Hiperactividad patológica</strong> (ej. Amígdala, Corteza Subgenual sgACC y Precúneo). Traduce alarma emocional, dolor psíquico y rumiación.<br>
-            • <span style="color:#38BDF8;font-weight:700;">Azul Cian (Z negativo, -1.0 a -2.5):</span> <strong>Hipoactividad / Déficit metabólico</strong> (ej. Corteza Prefrontal dlPFC y Núcleo Accumbens). Traduce fallos ejecutivos, apatía y anhedonia.<br>
-            • <span style="color:#10B981;font-weight:700;">Verde Esmeralda (Z cercano a 0.0):</span> <strong>Normalización eutímica</strong>. Indica que la estructura y sus tractos de conexión recuperaron su equilibrio fisiológico.
+            <strong style="color:#38BDF8;">Convención Neurocientífica de Colores y Z-scores (¿Qué representa cada valor?):</strong><br>
+            El <strong>Z-score</strong> expresa cuántas desviaciones estándar se aleja la actividad metabólica de una región respecto al promedio de personas sanas (<strong>0.00</strong>):<br>
+            • <span style="color:#EF4444;font-weight:700;">Ámbar / Carmesí (Z > +0.50):</span> <strong>Hiperactividad / Hipermetabolismo relativo</strong>. En estructuras límbicas y de la Red por Defecto (sgACC, Amígdala, PCC) refleja sobrecarga de dolor psíquico, alarma emocional y rumiación.<br>
+            • <span style="color:#38BDF8;font-weight:700;">Azul Cian (Z < -0.50):</span> <strong>Hipoactividad / Hipometabolismo relativo</strong>. En corteza prefrontal (dlPFC) y núcleo accumbens (NAcc) traduce déficit ejecutivo, apatía y anhedonia anticipatoria.<br>
+            • <span style="color:#10B981;font-weight:700;">Verde Esmeralda (-0.50 <= Z <= +0.50):</span> <strong>Rango de equilibrio fisiológico (eutimia)</strong>.
         </div>
         """,
         unsafe_allow_html=True,
@@ -1790,7 +2127,7 @@ with tab1:
         <div class="clinical-card">
             <strong style="font-size:1.08rem;color:#F8FAFC;">{dyn_explanation['headline']}</strong><br><br>
             {dyn_explanation['what_happens']}
-            <div class="visual-guide-box"><strong>Cómo interpretar las imágenes en este paso:</strong> {dyn_explanation['visual_guide']}</div>
+            <div class="visual-guide-box"><strong>Interpretación visual en este paso:</strong> {dyn_explanation['visual_guide']}</div>
             <div class="analogy-box">{dyn_explanation['analogy']}</div>
             <div style="margin-top:0.75rem;font-size:0.84rem;color:#94A3B8;">
                 <strong>{dyn_explanation['references']}</strong>
@@ -1800,13 +2137,19 @@ with tab1:
         unsafe_allow_html=True,
     )
 
+# ------------------------------------------------------------------------------
+# PESTAÑA 2: ALGORITMO 1ª-3ª LÍNEA, PUENTE SINÁPTICO Y SÍNTOMAS RESIDUALES
+# ------------------------------------------------------------------------------
 with tab2:
-    st.subheader(f"Análisis Psicofarmacológico: {interv_data['name']}")
+    st.subheader(f"Análisis Psicofarmacológico y Neurobiológico: {interv_data['name']}")
+
+    fig_syn = build_synaptic_cascade_figure(intervention_key, weeks)
+    st.plotly_chart(fig_syn, use_container_width=True)
 
     st.markdown(
         f"""
         <div class="clinical-card">
-            <span style="color:#38BDF8;font-weight:700;font-size:1rem;">{interv_data['category']}</span><br>
+            <span style="color:#38BDF8;font-weight:700;font-size:1rem;">{interv_data['line_badge']}</span><br>
             <span style="color:#10B981;font-weight:600;">Foco neurobiológico principal: {interv_data['primary_focus']}</span><br><br>
             <strong>1. Dianas Moleculares y Ocupación Receptora:</strong><br>
             {interv_data['targets']}<br><br>
@@ -1814,8 +2157,8 @@ with tab2:
             {interv_data['stahl_mechanism']}<br><br>
             <strong>3. Criterios Clínicos, Titulación y Seguridad (Jufe / CANMAT):</strong><br>
             {interv_data['jufe_clinical']}<br><br>
-            <strong>4. Perfil de Efectos Adversos y Manejo Práctico:</strong><br>
-            {interv_data['adverse_profile']}<br><br>
+            <strong>4. Efectos Adversos y Perfil de Interacciones CYP450:</strong><br>
+            {interv_data['adverse_profile']} <em>{interv_data['safety_cyp']}</em><br><br>
             <span style="font-size:0.85rem;color:#94A3B8;"><strong>Referencia bibliográfica:</strong> {interv_data['references']}</span>
         </div>
         """,
@@ -1823,12 +2166,24 @@ with tab2:
     )
     st.success(f"Perla Clínica Diferencial: {interv_data['clinical_pearls']}")
 
-    st.markdown(f"#### Impacto Específico por Estructura Cerebral en Semana {weeks} ({interv_data['short_name']})")
-    st.caption(
-        "Esta tabla traduce los cambios neurofuncionales (Z-score respecto a controles sanos, donde 0.00 es eutimia) "
-        "a su significado clínico directo en el paciente."
+    st.markdown("#### Asistente Clínico: ¿Qué conducta tomar ante síntomas residuales? (STAR*D / CANMAT / Jufe)")
+    selected_residual = st.selectbox(
+        "Seleccione un escenario de respuesta incompleta tras 6-8 semanas de tratamiento:",
+        options=list(RESIDUAL_SCENARIOS.keys()),
+    )
+    res_info = RESIDUAL_SCENARIOS[selected_residual]
+    st.markdown(
+        f"""
+        <div class="clinical-card">
+            <strong>Sustrato neurobiológico subyacente:</strong> {res_info['neuro_cause']}<br><br>
+            <strong>Conducta terapéutica recomendada:</strong> <span style="color:#10B981;font-weight:600;">{res_info['recommended_action']}</span><br><br>
+            <span style="font-size:0.84rem;color:#94A3B8;"><strong>Respaldo empírico:</strong> {res_info['evidence']}</span>
+        </div>
+        """,
+        unsafe_allow_html=True,
     )
 
+    st.markdown(f"#### Impacto Detallado por Estructura Cerebral en Semana {weeks} ({interv_data['short_name']})")
     rows_html = []
     for nid, info in MNI_NODES.items():
         z0 = baseline_state["z_scores"][nid]
@@ -1843,60 +2198,58 @@ with tab2:
             f"</tr>"
         )
 
-    table_nodes_html = f"""
-    <table class="pedagogic-table">
-        <thead>
-            <tr>
-                <th style="width:24%;">Estructura Cerebral</th>
-                <th style="width:42%;">Función y Traducción Clínica de su Alteración</th>
-                <th style="width:14%;">Actividad (Z)</th>
-                <th style="width:20%;">Evolución con {interv_data['short_name']}</th>
-            </tr>
-        </thead>
-        <tbody>
-            {''.join(rows_html)}
-        </tbody>
-    </table>
-    """
-    st.markdown(table_nodes_html, unsafe_allow_html=True)
+    st.markdown(
+        f"""
+        <table class="pedagogic-table">
+            <thead>
+                <tr>
+                    <th style="width:24%;">Estructura Cerebral</th>
+                    <th style="width:42%;">Función Fisiológica y Traducción Clínica</th>
+                    <th style="width:14%;">Actividad (Z)</th>
+                    <th style="width:20%;">Evolución con {interv_data['short_name']}</th>
+                </tr>
+            </thead>
+            <tbody>{''.join(rows_html)}</tbody>
+        </table>
+        """,
+        unsafe_allow_html=True,
+    )
 
-    st.markdown("#### Comparación Integral de Estrategias Terapéuticas (Stahl / Jufe / CANMAT)")
+    st.markdown("#### Matriz Comparativa por Líneas de Evidencia (1ª, 2ª y 3ª Línea)")
     comp_rows_html = []
     for ikey, idata in INTERVENTIONS.items():
-        vel = (
-            "Ultra-rápida (24-72 h)"
-            if idata["onset_speed"] == "ultra_fast"
-            else ("Acelerada (2-4 sem)" if idata["onset_speed"] == "fast_aug" else "Estándar (3-6 sem)")
-        )
         comp_rows_html.append(
             f"<tr>"
-            f"<td><strong>{idata['name']}</strong><br><span style='color:#38BDF8;font-size:0.82rem;'>Inicio: {vel}</span></td>"
+            f"<td><strong>{idata['name']}</strong><br><span style='color:#38BDF8;font-size:0.81rem;'>{idata['line_badge']}</span></td>"
             f"<td>{idata['primary_focus']}</td>"
             f"<td>{idata['clinical_pearls']}<br><span style='color:#94A3B8;font-size:0.8rem;'>Ref: {idata['references']}</span></td>"
             f"</tr>"
         )
 
-    table_comp_html = f"""
-    <table class="pedagogic-table">
-        <thead>
-            <tr>
-                <th style="width:26%;">Estrategia Terapéutica</th>
-                <th style="width:34%;">Circuito Objetivo Principal</th>
-                <th style="width:40%;">Diferencial Clínico y Referencia</th>
-            </tr>
-        </thead>
-        <tbody>
-            {''.join(comp_rows_html)}
-        </tbody>
-    </table>
-    """
-    st.markdown(table_comp_html, unsafe_allow_html=True)
+    st.markdown(
+        f"""
+        <table class="pedagogic-table">
+            <thead>
+                <tr>
+                    <th style="width:28%;">Estrategia y Nivel de Línea</th>
+                    <th style="width:32%;">Circuito Objetivo Principal</th>
+                    <th style="width:40%;">Diferencial Clínico y Referencia</th>
+                </tr>
+            </thead>
+            <tbody>{''.join(comp_rows_html)}</tbody>
+        </table>
+        """,
+        unsafe_allow_html=True,
+    )
 
+# ------------------------------------------------------------------------------
+# PESTAÑA 3: NEUROPROGRESIÓN 24M, CRONOBIOLOGÍA, INFLAMACIÓN Y SEGURIDAD
+# ------------------------------------------------------------------------------
 with tab3:
     st.subheader("Trayectoria Longitudinal a 24 Meses: Prevención de Recurrencias y Fenómeno de Kindling")
     st.markdown(
-        "En el Trastorno Depresivo Recurrente y la Distimia, suspender el tratamiento al sentir mejoría inicial "
-        "(mes 2) antes de consolidar la sinaptogénesis reactiva el eje del estrés y aumenta la vulnerabilidad a recaídas "
+        "Suspender el tratamiento al mejorar parcialmente en los primeros 2 meses interrumpe la consolidación "
+        "sináptica mediada por BDNF, reactiva el eje del estrés y aumenta la susceptibilidad a recaídas "
         "(fenómeno de sensibilización o *kindling*, Post RM; Guías CANMAT)."
     )
 
@@ -1915,6 +2268,7 @@ with tab3:
         )
         fig_madrs.add_trace(
             go.Scatter(
+                x=df_traj["
                 x=df_traj["Mes"],
                 y=df_traj["MADRS_Monoterapia_Sostenida"],
                 name="Monoterapia Sostenida",
@@ -1934,12 +2288,12 @@ with tab3:
             title=dict(text="Evolución Sintomática (Escala MADRS a 24 Meses)", y=0.96),
             xaxis_title="Meses de seguimiento clínico",
             yaxis_title="Severidad MADRS (0-60)",
-            paper_bgcolor="#0B1120",
+            paper_bgcolor="#090D16",
             plot_bgcolor="#111827",
             font=dict(color="#E2E8F0"),
             legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0),
             margin=dict(t=85, b=55, l=50, r=20),
-            height=430,
+            height=420,
         )
         st.plotly_chart(fig_madrs, use_container_width=True)
 
@@ -1973,12 +2327,12 @@ with tab3:
             title=dict(text="Trofismo Hipocampal Relativo (% respecto a controles)", y=0.96),
             xaxis_title="Meses de seguimiento clínico",
             yaxis_title="Volumen Hipocampal (%)",
-            paper_bgcolor="#0B1120",
+            paper_bgcolor="#090D16",
             plot_bgcolor="#111827",
             font=dict(color="#E2E8F0"),
             legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0),
             margin=dict(t=85, b=55, l=50, r=20),
-            height=430,
+            height=420,
         )
         st.plotly_chart(fig_hipp, use_container_width=True)
 
@@ -1986,20 +2340,51 @@ with tab3:
     d1, d2, d3, d4 = st.columns(4)
     with d1:
         st.metric("Esfera Cognitiva", f"{sim_state['cognition']}%", f"{sim_state['cognition'] - baseline_state['cognition']:+.1f}% vs basal")
-        st.caption("Velocidad de procesamiento, memoria episódica hipocampal y control ejecutivo prefrontal.")
+        st.caption("Velocidad de procesamiento, memoria episódica hipocampal y control ejecutivo.")
     with d2:
         st.metric("Esfera Afectiva-Motivacional", f"{sim_state['affective']}%", f"{sim_state['affective'] - baseline_state['affective']:+.1f}% vs basal")
-        st.caption("Atenuación de alarma amigdalar y recuperación del placer anticipatorio (núcleo accumbens).")
+        st.caption("Atenuación de alarma amigdalar y recuperación del deseo anticipatorio (NAcc).")
     with d3:
-        st.metric("Esfera Somática y Sueño", f"{sim_state['somatic_sleep']}%", f"{sim_state['somatic_sleep'] - baseline_state['somatic_sleep']:+.1f}% vs basal")
-        st.caption("Normalización de latencia REM, sueño profundo, eje del cortisol y alivio de fatiga física.")
+        st.metric("Arquitectura del Sueño", f"{sim_state['sleep_architecture']}%", f"{sim_state['sleep_architecture'] - baseline_state['sleep_architecture']:+.1f}% vs basal")
+        st.caption("Normalización de latencia REM, sueño profundo reparador y ritmos circadianos.")
     with d4:
         st.metric("Esfera Vincular y Laboral", f"{sim_state['social_work']}%", f"{sim_state['social_work'] - baseline_state['social_work']:+.1f}% vs basal")
-        st.caption("Mentalización interpersonal, tolerancia a la frustración y reinserción académica/laboral.")
+        st.caption("Mentalización interpersonal, tolerancia al estrés y reinserción socio-ocupacional.")
 
+    # Eje Inmunometabólico y Seguridad Clínica Crítica
+    c_inm, c_bip = st.columns(2)
+    with c_inm:
+        st.markdown(
+            f"""
+            <div class="clinical-card">
+                <strong style="color:#38BDF8;">Eje Inmunometabólico y Cronobiológico (Cuerpo-Cerebro):</strong><br><br>
+                • <strong>Índice Inflamatorio de Bajo Grado (IL-6 / TNF-alfa / PCR):</strong> Pasa de <strong>{baseline_state['inflammation_index']}x</strong> en estado basal a <strong>{sim_state['inflammation_index']}x</strong> en Semana {weeks} (1.00x = equilibrio). La inflamación crónica desvía el triptófano hacia quinureninas neurotóxicas y reduce la síntesis de dopamina estriatal (Miller & Raison, <em>Nat Rev Immunol</em>).<br>
+                • <strong>Coadyuvantes No Farmacológicos con Nivel 1 de Evidencia:</strong> El ejercicio aeróbico regular (150 min/sem) eleva BDNF periférico y central; la cronoterapia (exposición a luz matinal y horarios regulares de vigilia) sincroniza el núcleo supraquiasmático.
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    with c_bip:
+        st.markdown(
+            """
+            <div class="clinical-card">
+                <strong style="color:#F59E0B;">Seguridad Clínica Crítica: Descarte de Bipolaridad Oculta (Stahl / Jufe):</strong><br><br>
+                Antes de iniciar antidepresivos en TDM recurrente o distimia de inicio temprano (<25 años), pesquisar activamente:<br>
+                • Episodios previos de disminución de necesidad de sueño con alta energía (hipomanía).<br>
+                • Antecedentes familiares de Trastorno Bipolar en primer grado.<br>
+                • Depresiones atípicas recurrentes con hipersomnia, hiperfagia o viraje previo con antidepresivos.<br>
+                <div class="safety-box"><strong>Alerta terapéutica:</strong> En depresión bipolar, los antidepresivos en monoterapia pueden inducir viraje maníaco o ciclado rápido; se priorizan estabilizadores/antipsicóticos aprobados (quetiapina, lurasidona, litio, lamotrigina).</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+# ------------------------------------------------------------------------------
+# PESTAÑA 4: ATENEO INTERDISCIPLINARIO Y GUÍA DE PSICOEDUCACIÓN
+# ------------------------------------------------------------------------------
 with tab4:
     st.subheader("Discusión de Casos Clínicos en Equipo Interdisciplinario")
-    selected_case = st.selectbox("Seleccione un escenario clínico para discutir:", options=list(CLINICAL_CASES.keys()))
+    selected_case = st.selectbox("Seleccione un escenario clínico de ateneo:", options=list(CLINICAL_CASES.keys()))
     case_info = CLINICAL_CASES[selected_case]
 
     st.markdown(
@@ -2016,24 +2401,44 @@ with tab4:
         st.markdown(f"{idx}. {pt}")
 
     st.info(
-        f"Ejercicio sugerido en el simulador: En el panel lateral izquierdo, seleccione el cuadro "
-        f"**'{PHENOTYPES[case_info['phenotype']]['label']}'**, elija la estrategia "
-        f"**'{INTERVENTIONS[case_info['recommended_intervention']]['name']}'** y desplace el tiempo desde Semana 0 hasta Semana 52."
+        f"Ejercicio sugerido en el simulador: En el panel lateral izquierdo, seleccione "
+        f"**'{PHENOTYPES[case_info['phenotype']]['label']}'**, elija "
+        f"**'{INTERVENTIONS[case_info['recommended_intervention']]['name']}'** y observe la evolución desde Semana 0 hasta Semana 52."
     )
 
+    st.markdown("---")
+    st.subheader("Guía Práctica de Psicoeducación para el Paciente y su Familia (Adherencia Terapéutica)")
+    st.markdown(
+        """
+        <div class="clinical-card">
+            <strong>4 Mensajes Clave en Consultorio para Evitar el Abandono Precoz (Jufe / CANMAT):</strong><br><br>
+            1. <strong>Explicar el desfase temporal (Semanas 1 a 4):</strong> Los efectos adversos leves (náuseas, inquietud, sequedad bucal) aparecen los primeros días porque el fármaco ya ocupa los receptores, pero la reparación sináptica (BDNF) tarda entre 3 y 6 semanas en traducirse en alivio sostenido.<br>
+            2. <strong>Diferenciar respuesta de remisión:</strong> Sentirse "un poco mejor" al mes no significa haber terminado el tratamiento. El objetivo es la <em>remisión funcional completa</em> (recuperar sueño, concentración, energía y disfrute).<br>
+            3. <strong>Regla de duración del mantenimiento según recurrencia (CANMAT / Jufe):</strong><br>
+               • <em>Primer episodio depresivo:</em> mantener el tratamiento al menos <strong>6 a 12 meses</strong> tras alcanzar remisión.<br>
+               • <em>Segundo episodio o factores de riesgo:</em> mantener al menos <strong>2 años</strong>.<br>
+               • <em>Tres o más episodios, doble depresión o distimia crónica de inicio temprano:</em> mantenimiento <strong>prolongado o indefinido</strong>.<br>
+            4. <strong>Nunca suspender de forma brusca:</strong> La interrupción abrupta (especialmente con paroxetina o venlafaxina) provoca síndrome de discontinuación (mareos, parestesias, irritabilidad) y multiplica el riesgo de recaída temprana.
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+# ------------------------------------------------------------------------------
+# PESTAÑA 5: DESCARGA ÚNICA DE INFORME CIENTÍFICO (PDF)
+# ------------------------------------------------------------------------------
 with tab5:
     st.subheader("Generación y Descarga del Informe Científico en PDF")
     st.markdown(
-        "El documento generado integra de forma pedagógica y estructurada el análisis completo de la simulación "
-        "actualmente seleccionada en el panel izquierdo (**Cuadro Clínico + Estrategia Terapéutica + Semana de Evolución**), "
-        "incluyendo farmacodinamia (Stahl), criterios clínicos (Jufe/CANMAT), interpretación circuito por circuito, "
-        "referencias bibliográficas y aviso médico-legal."
+        "El documento generado integra el análisis neurobiológico, farmacodinámico (Stahl), clínico (Jufe/CANMAT), "
+        "los biomarcadores, la evolución circuito por circuito y el descargo médico-legal correspondiente a la "
+        "simulación activa en el panel izquierdo."
     )
 
     st.markdown(
         f"""
         <div class="clinical-card">
-            <strong>Configuración lista para exportar:</strong><br>
+            <strong>Parámetros incluidos en este Informe Científico:</strong><br>
             • <strong>Cuadro Clínico:</strong> {pheno_data['label']} ({pheno_data['code']})<br>
             • <strong>Estrategia Terapéutica:</strong> {interv_data['name']}<br>
             • <strong>Horizonte Temporal:</strong> {TIMEPOINTS[weeks]['label']}<br>
@@ -2066,3 +2471,4 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
+        
