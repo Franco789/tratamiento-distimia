@@ -1259,6 +1259,11 @@ def build_split_mri_comparison(
     weeks: int,
     plane: str = "Axial (Z = -10 mm — Límbico/sgACC)",
 ) -> go.Figure:
+    """
+    Construye un comparador lado a lado ('Basal Semana 0' vs 'Semana Seleccionada')
+    sobre anatomía T1 realista con contornos anatómicos (corteza, sustancia blanca, ventrículos)
+    y focos fMRI de alta nitidez (sigma = 13.5 mm) para observar el cambio objetivo.
+    """
     from plotly.subplots import make_subplots
 
     res = 130
@@ -1392,6 +1397,9 @@ def build_split_mri_comparison(
 
 
 def build_regional_dumbbell_chart(baseline_z: dict, current_z: dict, weeks: int, interv_short: str) -> go.Figure:
+    """
+    Gráfico comparativo de desplazamiento regional (Basal vs Semana Actual) con banda verde de equilibrio eutímico.
+    """
     ordered_ids = [
         "dlPFC_L", "dlPFC_R", "dACC", "NAcc_L", "NAcc_R",
         "Hippocampus_L", "Hippocampus_R", "Insula_L", "PCC", "Amygdala_R", "Amygdala_L", "sgACC"
@@ -1469,6 +1477,10 @@ def build_regional_dumbbell_chart(baseline_z: dict, current_z: dict, weeks: int,
 
 
 def build_synaptic_cascade_figure(intervention_key: str, weeks: int) -> go.Figure:
+    """
+    Construye un esquema visual dinámico de la cascada molecular sináptica e intracelular (Stahl),
+    mostrando el paso del bloqueo receptor/transportador a la transcripción de BDNF y sinaptogénesis.
+    """
     interv = INTERVENTIONS[intervention_key]
     stype = interv["synapse_type"]
 
@@ -2268,7 +2280,6 @@ with tab3:
         )
         fig_madrs.add_trace(
             go.Scatter(
-                x=df_traj["
                 x=df_traj["Mes"],
                 y=df_traj["MADRS_Monoterapia_Sostenida"],
                 name="Monoterapia Sostenida",
@@ -2351,7 +2362,6 @@ with tab3:
         st.metric("Esfera Vincular y Laboral", f"{sim_state['social_work']}%", f"{sim_state['social_work'] - baseline_state['social_work']:+.1f}% vs basal")
         st.caption("Mentalización interpersonal, tolerancia al estrés y reinserción socio-ocupacional.")
 
-    # Eje Inmunometabólico y Seguridad Clínica Crítica
     c_inm, c_bip = st.columns(2)
     with c_inm:
         st.markdown(
@@ -2471,4 +2481,3 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
-        
